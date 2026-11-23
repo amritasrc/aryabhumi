@@ -7,6 +7,7 @@
   --color-olive: #5d6857;
   --color-honey: #c89a3c;
   --color-sand: #e1d9c4;
+  --color-clay: #8a5a2b;
 }
 
 html {
@@ -63,4 +64,14 @@ body {
 
 .disclosure > div {
   overflow: hidden;
+}
+
+/* Hero: warm paper gradient with a fine, low-contrast organic texture. */
+.hero-surface {
+  background: linear-gradient(115deg, #fbf8f0 0%, #f6efdf 55%, #eee5d0 100%);
+}
+
+.hero-dots {
+  background-image: radial-gradient(rgba(138, 90, 43, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
