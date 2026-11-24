@@ -1,10 +1,7 @@
 import { FiArrowRight, FiArrowUpRight, FiAward, FiHeart } from 'react-icons/fi'
 import { LuLeaf } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
-import { products } from '../assets/assets'
-
-// Reuse the existing honey photography from the product catalogue.
-const heroImage = products.find((product) => product.id === 'honey01').image.replace('w=800', 'w=1400&q=85')
+import { assets } from '../assets/assets'
 
 const trustPoints = [
     { icon: LuLeaf, label: '100% Natural' },
@@ -84,7 +81,7 @@ const Hero = () => {
 
                     <div className='relative overflow-hidden rounded-3xl shadow-[0_30px_60px_-30px_rgba(58,45,25,0.6)]'>
                         <img
-                            src={heroImage}
+                            src={assets.heroImg}
                             alt='Golden natural honey with honeycomb'
                             className='h-72 w-full object-cover transition-transform duration-700 ease-out hover:scale-105 sm:h-96 lg:h-120 xl:h-128'
                         />
