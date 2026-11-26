@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import {
     FiChevronDown,
     FiLogOut,
@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fi'
 import { Link, NavLink } from 'react-router-dom'
 import { assets } from '../assets/assets'
+import { ShopContext } from '../context/ShopContext'
 
 const navItems = [
     { label: 'HOME', to: '/' },
@@ -85,30 +86,20 @@ const CartBadge = ({ inline = false }) => (
 )
 
 const Navbar = () => {
+    const { setShowSearch } = useContext(ShopContext)
     const [menuOpen, setMenuOpen] = useState(false)
-    const [searchOpen, setSearchOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
-    const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
     const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
 
-    const desktopSearchRef = useRef(null)
-    const desktopSearchInputRef = useRef(null)
     const desktopProfileRef = useRef(null)
-    const mobileSearchRef = useRef(null)
     const mobileProfileRef = useRef(null)
     const hoveredProfileRef = useRef(false)
-
-    useEffect(() => {
-        if (searchOpen) desktopSearchInputRef.current?.focus()
-    }, [searchOpen])
 
     useEffect(() => {
         const closeOnEscape = (event) => {
             if (event.key !== 'Escape') return
             setMenuOpen(false)
-            setSearchOpen(false)
             setProfileOpen(false)
-            setMobileSearchOpen(false)
             setMobileProfileOpen(false)
         }
 
@@ -118,17 +109,10 @@ const Navbar = () => {
 
     useEffect(() => {
         const closeOnOutsidePointer = (event) => {
-            const regions = [
-                desktopSearchRef.current,
-                desktopProfileRef.current,
-                mobileSearchRef.current,
-                mobileProfileRef.current,
-            ]
+            const regions = [desktopProfileRef.current, mobileProfileRef.current]
             if (regions.some((region) => region?.contains(event.target))) return
 
-            setSearchOpen(false)
             setProfileOpen(false)
-            setMobileSearchOpen(false)
             setMobileProfileOpen(false)
         }
 
@@ -181,34 +165,14 @@ const Navbar = () => {
                     </nav>
 
                     <div className='hidden items-center gap-1 sm:flex'>
-                        <div ref={desktopSearchRef} className='relative'>
-                            <button
-                                type='button'
-                                onClick={() => setSearchOpen((open) => !open)}
-                                aria-label='Search'
-                                aria-expanded={searchOpen}
-                                className={iconButtonClass}
-                            >
-                                <FiSearch size={19} strokeWidth={1.6} />
-                            </button>
-                            <div
-                                role='search'
-                                aria-hidden={!searchOpen}
-                                inert={!searchOpen}
-                                className={`popover absolute right-0 top-full z-50 w-72 pt-3 ${searchOpen ? 'popover-open' : ''}`}
-                            >
-                                <div className='flex items-center gap-2 rounded-xl border border-sand bg-ivory px-3 py-2 shadow-[0_18px_40px_-24px_rgba(34,70,47,0.55)]'>
-                                    <FiSearch size={16} strokeWidth={1.6} className='shrink-0 text-honey' />
-                                    <input
-                                        ref={desktopSearchInputRef}
-                                        type='search'
-                                        aria-label='Search products'
-                                        placeholder='Search Aryabhumi'
-                                        className='min-w-0 flex-1 bg-transparent text-sm text-forest placeholder:text-olive/70 focus:outline-none'
-                                    />
-                                </div>
-                            </div>
-                        </div>
+                        <button
+                            type='button'
+                            onClick={() => setShowSearch(true)}
+                            aria-label='Search'
+                            className={iconButtonClass}
+                        >
+                            <FiSearch size={19} strokeWidth={1.6} />
+                        </button>
 
                         <div
                             ref={desktopProfileRef}
@@ -299,42 +263,17 @@ const Navbar = () => {
                         </ul>
 
                         <div className='mt-4 border-t border-sand pt-2'>
-                            <div ref={mobileSearchRef}>
-                                <button
-                                    type='button'
-                                    onClick={() => setMobileSearchOpen((open) => !open)}
-                                    aria-expanded={mobileSearchOpen}
-                                    aria-controls='mobile-search'
-                                    className='flex min-h-12 w-full items-center justify-between py-3 text-left font-serif text-[13px] tracking-[0.18em] text-olive uppercase transition-colors hover:text-forest focus-visible:outline-none focus-visible:text-forest'
-                                >
-                                    <span className='flex items-center gap-3'>
-                                        <FiSearch size={18} strokeWidth={1.6} className='text-forest' />
-                                        Search
-                                    </span>
-                                    <FiChevronDown
-                                        size={16}
-                                        strokeWidth={1.6}
-                                        className={`text-honey transition-transform duration-300 ${mobileSearchOpen ? 'rotate-180' : ''}`}
-                                    />
-                                </button>
-                                <div
-                                    id='mobile-search'
-                                    inert={!mobileSearchOpen}
-                                    className={`disclosure ${mobileSearchOpen ? 'disclosure-open' : ''}`}
-                                >
-                                    <div>
-                                        <div className='mb-3 flex items-center gap-2 rounded-lg border border-sand bg-ivory px-3 py-2'>
-                                            <FiSearch size={16} strokeWidth={1.6} className='shrink-0 text-honey' />
-                                            <input
-                                                type='search'
-                                                aria-label='Search products'
-                                                placeholder='Search Aryabhumi'
-                                                className='min-w-0 flex-1 bg-transparent text-sm text-forest placeholder:text-olive/70 focus:outline-none'
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <button
+                                type='button'
+                                onClick={() => {
+                                    setMenuOpen(false)
+                                    setShowSearch(true)
+                                }}
+                                className='flex min-h-12 w-full items-center gap-3 py-3 text-left font-serif text-[13px] tracking-[0.18em] text-olive uppercase transition-colors hover:text-forest focus-visible:outline-none focus-visible:text-forest'
+                            >
+                                <FiSearch size={18} strokeWidth={1.6} className='text-forest' />
+                                Search
+                            </button>
 
                             <div ref={mobileProfileRef}>
                                 <button

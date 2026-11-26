@@ -45,7 +45,7 @@ const FilterCheckbox = ({ id, label, checked, onChange }) => (
 )
 
 const Collection = () => {
-    const { products, currency } = useContext(ShopContext)
+    const { products, currency, search } = useContext(ShopContext)
     const [showFilter, setShowFilter] = useState(false)
     const [selectedCategories, setSelectedCategories] = useState([])
     const [selectedSubcategories, setSelectedSubcategories] = useState([])
@@ -66,6 +66,16 @@ const Collection = () => {
 
     const filteredProducts = useMemo(() => {
         let result = [...products]
+
+        if (search.trim()) {
+            const query = search.trim().toLowerCase()
+            result = result.filter(
+                (product) =>
+                    product.name.toLowerCase().includes(query) ||
+                    product.category.toLowerCase().includes(query) ||
+                    product.subcategory.toLowerCase().includes(query)
+            )
+        }
 
         if (selectedCategories.length > 0) {
             result = result.filter((product) => selectedCategories.includes(product.category))
@@ -90,7 +100,7 @@ const Collection = () => {
         }
 
         return result
-    }, [products, selectedCategories, activeSubcategories, sortType])
+    }, [products, search, selectedCategories, activeSubcategories, sortType])
 
     const hasActiveFilters = selectedCategories.length > 0 || activeSubcategories.length > 0
 
