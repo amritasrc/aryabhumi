@@ -2,6 +2,7 @@ import { useContext, useMemo, useState } from 'react'
 import { FiCheck, FiPackage, FiRefreshCcw, FiShield } from 'react-icons/fi'
 import { Link, useParams } from 'react-router-dom'
 import { ShopContext } from '../context/ShopContext'
+import RelatedProducts from '../components/RelatedProducts'
 
 const ProductView = ({ productData, currency }) => {
     const [selectedSize, setSelectedSize] = useState('')
@@ -185,7 +186,16 @@ const Product = () => {
         )
     }
 
-    return <ProductView key={productId} productData={productData} currency={currency} />
+    return (
+        <>
+            <ProductView key={productId} productData={productData} currency={currency} />
+            <RelatedProducts
+                category={productData.category}
+                subcategory={productData.subcategory}
+                currentId={productData.id}
+            />
+        </>
+    )
 }
 
 export default Product
