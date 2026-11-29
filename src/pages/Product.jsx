@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ShopContext } from '../context/ShopContext'
 import RelatedProducts from '../components/RelatedProducts'
 
-const ProductView = ({ productData, currency }) => {
+const ProductView = ({ productData, currency, addToCart }) => {
     const [selectedSize, setSelectedSize] = useState('')
     const [added, setAdded] = useState(false)
     const [sizeError, setSizeError] = useState('')
@@ -15,6 +15,7 @@ const ProductView = ({ productData, currency }) => {
             return
         }
 
+        addToCart(productData.id, selectedSize)
         setSizeError('')
         setAdded(true)
         window.setTimeout(() => setAdded(false), 1800)
@@ -153,7 +154,7 @@ const fetchProductData = (products, id) => products.find((product) => product.id
 
 const Product = () => {
     const { productId } = useParams()
-    const { products, currency } = useContext(ShopContext)
+    const { products, currency, addToCart } = useContext(ShopContext)
 
     const productData = useMemo(() => {
         if (!products.length) return null
@@ -188,7 +189,7 @@ const Product = () => {
 
     return (
         <>
-            <ProductView key={productId} productData={productData} currency={currency} />
+            <ProductView key={productId} productData={productData} currency={currency} addToCart={addToCart} />
             <RelatedProducts
                 category={productData.category}
                 subcategory={productData.subcategory}
