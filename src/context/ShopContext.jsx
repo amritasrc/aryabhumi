@@ -41,7 +41,7 @@ const ShopContextProvider = (props) => {
                     if (cartItems[items][item] > 0) {
                         totalCount += cartItems[items][item]
                     }
-                } catch (error) {
+                } catch {
                     //ignore any cart malfunctions
                 }
             }
@@ -49,12 +49,36 @@ const ShopContextProvider = (props) => {
         return totalCount;
     }
 
+    const updateQuantity = async (itemId, size, quantity) => {
+        let cartData = structuredClone(cartItems);
+        cartData[itemId][size] = quantity;
+        setCartItems(cartData);
+    }
+
+    const getCartAmount = () => {
+        let totalAmount = 0;
+        for (const itemId in cartItems) {
+            const itemInfo = products.find((product) => product.id === itemId);
+            if (!itemInfo) continue;
+            for (const size in cartItems[itemId]) {
+                try {
+                    if (cartItems[itemId][size] > 0) {
+                        totalAmount += itemInfo.price * cartItems[itemId][size];
+                    }
+                } catch {
+                    // ignore malformed cart entries
+                }
+            }
+        }
+        return totalAmount;
+    }
+
     useEffect(() => {
         console.log(cartItems);
     }, [cartItems])
 
     const value = {
-        products, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount
+        products, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, getCartAmount
     }
 
     return (
