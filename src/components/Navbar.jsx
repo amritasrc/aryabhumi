@@ -73,7 +73,7 @@ const ProfileMenuItems = ({ onNavigate }) => (
     </div>
 )
 
-const CartBadge = ({ inline = false }) => (
+const CartBadge = ({ inline = false, count = 0 }) => (
     <span
         className={
             inline
@@ -81,15 +81,16 @@ const CartBadge = ({ inline = false }) => (
                 : 'absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-honey px-1 text-[9px] font-semibold text-forest'
         }
     >
-        10
+        {count}
     </span>
 )
 
 const Navbar = () => {
-    const { setShowSearch } = useContext(ShopContext)
+    const { setShowSearch, getCartCount } = useContext(ShopContext)
     const [menuOpen, setMenuOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
     const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
+    const cartCount = getCartCount()
 
     const desktopProfileRef = useRef(null)
     const mobileProfileRef = useRef(null)
@@ -215,9 +216,9 @@ const Navbar = () => {
                             </div>
                         </div>
 
-                        <Link to='/cart' aria-label={`Cart, 10 items`} className={iconButtonClass}>
+                        <Link to='/cart' aria-label={`Cart, ${cartCount} items`} className={iconButtonClass}>
                             <FiShoppingBag size={19} strokeWidth={1.6} />
-                            <CartBadge />
+                            <CartBadge count={cartCount} />
                         </Link>
                     </div>
 
@@ -315,7 +316,7 @@ const Navbar = () => {
                                     <FiShoppingBag size={18} strokeWidth={1.6} className='text-forest' />
                                     Cart
                                 </span>
-                                <CartBadge inline />
+                                <CartBadge inline count={cartCount} />
                             </Link>
                         </div>
                     </nav>
