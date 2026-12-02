@@ -98,7 +98,7 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, on
 )
 
 const PlaceOrder = () => {
-    const { currency, delivery_fee, getCartAmount, getCartCount, navigate } = useContext(ShopContext)
+    const { currency, delivery_fee, getCartAmount, getCartCount, placeOrder, navigate } = useContext(ShopContext)
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -120,6 +120,11 @@ const PlaceOrder = () => {
     const handleChange = (event) => {
         const { name, value } = event.target
         setFormData((previous) => ({ ...previous, [name]: value }))
+    }
+
+    const handlePlaceOrder = () => {
+        placeOrder({ paymentMethod, customer: formData })
+        navigate('/orders')
     }
 
     return (
@@ -347,7 +352,7 @@ const PlaceOrder = () => {
 
                     <button
                         type='button'
-                        onClick={()=>navigate('/orders')}
+                        onClick={handlePlaceOrder}
                         className='group inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 font-sans text-[11px] font-semibold tracking-[0.18em] text-ivory uppercase transition-all duration-300 hover:bg-[#1b3826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-ivory cursor-pointer'
                     >
                         Place Order

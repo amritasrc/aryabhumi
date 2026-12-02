@@ -4,6 +4,52 @@ import { useNavigate } from "react-router-dom";
 
 export const ShopContext = createContext();
 
+const generateOrderId = () =>
+    `ARY-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+
+// Builds a backend-friendly order record from the current cart. The item snapshots
+// keep the order readable even after products or prices change in the catalog.
+const createOrderFromCart = (cartData, deliveryFee, details = {}) => {
+    const items = [];
+
+    for (const productId in cartData) {
+        for (const size in cartData[productId]) {
+            const quantity = cartData[productId][size];
+            if (!quantity || quantity <= 0) continue;
+
+            const product = products.find((item) => item.id === productId);
+            if (!product) continue;
+
+            items.push({
+                productId,
+                name: product.name,
+                image: product.image,
+                category: product.category,
+                size,
+                quantity,
+                price: product.price,
+            });
+        }
+    }
+
+    if (items.length === 0) return null;
+
+    const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const deliveryFeeAmount = subtotal > 0 ? deliveryFee : 0;
+
+    return {
+        id: generateOrderId(),
+        date: new Date().toISOString(),
+        status: 'Order Placed',
+        amount: subtotal + deliveryFeeAmount,
+        subtotal,
+        deliveryFee: deliveryFeeAmount,
+        paymentMethod: details.paymentMethod || 'cod',
+        customer: details.customer || null,
+        items,
+    };
+};
+
 const ShopContextProvider = (props) => {
 
     const currency = '₹';
@@ -11,6 +57,7 @@ const ShopContextProvider = (props) => {
     const [search, setSearch] = useState("");
     const [showSearch, setShowSearch] = useState(false);
     const [cartItems, setCartItems] = useState({});
+    const [orders, setOrders] = useState([]);
     const navigate = useNavigate();
 
     const addToCart = async (itemId, size) => {
@@ -75,12 +122,22 @@ const ShopContextProvider = (props) => {
         return totalAmount;
     }
 
+    // Frontend-only order creation. Replace this with an API call when the backend is ready.
+    const placeOrder = (details = {}) => {
+        const order = createOrderFromCart(cartItems, delivery_fee, details);
+        if (!order) return null;
+
+        setOrders((previousOrders) => [order, ...previousOrders]);
+        setCartItems({});
+        return order;
+    };
+
     useEffect(() => {
         console.log(cartItems);
     }, [cartItems])
 
     const value = {
-        products, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, getCartAmount, navigate
+        products, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, getCartAmount, orders, placeOrder, navigate
     }
 
     return (

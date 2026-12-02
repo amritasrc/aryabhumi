@@ -1,7 +1,6 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import { FiArrowRight, FiEye, FiShoppingBag, FiTruck } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
-import { products } from '../assets/assets'
 import Title from '../components/Title'
 import { ShopContext } from '../context/ShopContext'
 
@@ -28,61 +27,16 @@ const statusTones = {
     },
 }
 
-// Mock data keeps the layout previewable. Clear this array to preview the empty state.
-const mockOrders = [
-    {
-        id: 'ARY-1053',
-        productId: 'papad02',
-        size: '200g',
-        quantity: 3,
-        date: '30 Nov 2026',
-        total: 367,
-        status: 'Order Placed',
-    },
-    {
-        id: 'ARY-1052',
-        productId: 'honey03',
-        size: '1kg',
-        quantity: 1,
-        date: '26 Nov 2026',
-        total: 509,
-        status: 'Processing',
-    },
-    {
-        id: 'ARY-1051',
-        productId: 'pickle01',
-        size: '500g',
-        quantity: 2,
-        date: '22 Nov 2026',
-        total: 308,
-        status: 'Shipped',
-    },
-    {
-        id: 'ARY-1050',
-        productId: 'honey01',
-        size: '500g',
-        quantity: 1,
-        date: '18 Nov 2026',
-        total: 309,
-        status: 'Delivered',
-    },
-    {
-        id: 'ARY-1049',
-        productId: 'vinegar01',
-        size: '500ml',
-        quantity: 1,
-        date: '12 Nov 2026',
-        total: 259,
-        status: 'Cancelled',
-    },
-]
+const formatOrderDate = (value) => {
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return value
 
-const orders = mockOrders
-    .map((order) => {
-        const product = products.find((item) => item.id === order.productId)
-        return product ? { ...order, product } : null
+    return date.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
     })
-    .filter(Boolean)
+}
 
 const StatusBadge = ({ status }) => {
     const tone = statusTones[status] || statusTones.Processing
@@ -232,7 +186,30 @@ const EmptyOrders = () => (
 )
 
 const Orders = () => {
-    const { currency } = useContext(ShopContext)
+    const { currency, orders } = useContext(ShopContext)
+
+    // Flatten each order's items into cards while preserving the order-level details.
+    const orderCards = useMemo(
+        () =>
+            orders.flatMap((order) =>
+                (order.items || []).map((item, itemIndex) => ({
+                    key: `${order.id}-${item.productId}-${item.size}-${itemIndex}`,
+                    id: order.id,
+                    date: formatOrderDate(order.date),
+                    total: order.amount,
+                    status: order.status,
+                    size: item.size,
+                    quantity: item.quantity,
+                    product: {
+                        id: item.productId,
+                        name: item.name,
+                        image: item.image,
+                        category: item.category,
+                    },
+                }))
+            ),
+        [orders]
+    )
 
     return (
         <section className='pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24'>
@@ -258,7 +235,7 @@ const Orders = () => {
                 </Link>
             </div>
 
-            {orders.length > 0 ? (
+            {orderCards.length > 0 ? (
                 <>
                     <div className='mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-sand/60 pb-4'>
                         <p className='font-sans text-[11px] font-semibold tracking-[0.2em] text-clay uppercase'>
@@ -271,8 +248,8 @@ const Orders = () => {
                     </div>
 
                     <div className='mt-5 space-y-5'>
-                        {orders.map((order) => (
-                            <OrderCard key={order.id} order={order} currency={currency} />
+                        {orderCards.map((order) => (
+                            <OrderCard key={order.key} order={order} currency={currency} />
                         ))}
                     </div>
                 </>
