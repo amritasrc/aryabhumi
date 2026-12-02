@@ -193,19 +193,21 @@ const Navbar = () => {
                                 if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false)
                             }}
                         >
-                            <button
-                                type='button'
-                                aria-label='Account menu'
-                                aria-haspopup='menu'
-                                aria-expanded={profileOpen}
-                                onClick={(event) => {
-                                    if (hoveredProfileRef.current || event.detail === 0) return
-                                    setProfileOpen((open) => !open)
-                                }}
-                                className={iconButtonClass}
-                            >
-                                <FiUser size={19} strokeWidth={1.6} />
-                            </button>
+                            <Link to='/login'>
+                                <button
+                                    type='button'
+                                    aria-label='Account menu'
+                                    aria-haspopup='menu'
+                                    aria-expanded={profileOpen}
+                                    onClick={(event) => {
+                                        if (hoveredProfileRef.current || event.detail === 0) return
+                                        setProfileOpen((open) => !open)
+                                    }}
+                                    className={iconButtonClass}
+                                >
+                                    <FiUser size={19} strokeWidth={1.6} />
+                                </button>
+                            </Link>
                             <div
                                 id='account-menu'
                                 aria-hidden={!profileOpen}
