@@ -348,7 +348,7 @@ const PlaceOrder = () => {
                     <button
                         type='button'
                         onClick={()=>navigate('/orders')}
-                        className='group inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 font-sans text-[11px] font-semibold tracking-[0.18em] text-ivory uppercase transition-all duration-300 hover:bg-[#1b3826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-ivory'
+                        className='group inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 font-sans text-[11px] font-semibold tracking-[0.18em] text-ivory uppercase transition-all duration-300 hover:bg-[#1b3826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-ivory cursor-pointer'
                     >
                         Place Order
                         <FiArrowRight
