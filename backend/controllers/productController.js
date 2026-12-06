@@ -1,4 +1,4 @@
-
+import { v2 as cloudinary } from 'cloudinary';
 
 //function for add product
 const addProduct = async (req, res) => {
@@ -13,8 +13,15 @@ const addProduct = async (req, res) => {
 
         const images = [image1, image2, image3, image4].filter((item) => item !== undefined)
 
+        let imagesUrl = await Promise.all(
+            images.map(async (item) => {
+                let result = await cloudinary.uploader.upload(item.path, { resource_type: 'image' });
+                return result.secure_url;
+            })
+        )
+
         console.log(name, description, price, category, subCategory, sizes, bestSeller);
-        console.log(images);
+        console.log(imagesUrl);
 
         res.json({})
 
