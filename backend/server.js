@@ -9,8 +9,8 @@ import productRouter from './routes/productRoutes.js';
 //app conig
 const app = express();
 const port = process.env.PORT || 4000;
-connectdb();
-connectCloudinary();
+await connectdb();
+await connectCloudinary();
 
 //middlewares
 app.use(express.json());
