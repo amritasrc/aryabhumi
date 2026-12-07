@@ -20,7 +20,7 @@ const Login = () => {
         remember: false,
     })
     const [signupData, setSignupData] = useState({
-        fullName: '',
+        name: '',
         email: '',
         password: '',
         confirmPassword: '',
@@ -242,11 +242,11 @@ const Login = () => {
                                         />
                                         <input
                                             id='signup-name'
-                                            name='fullName'
+                                            name='name'
                                             type='text'
                                             autoComplete='name'
                                             placeholder='Aarav Sharma'
-                                            value={signupData.fullName}
+                                            value={signupData.name}
                                             onChange={handleSignupChange}
                                             required
                                             className={inputClass}
