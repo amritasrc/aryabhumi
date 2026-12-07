@@ -10,10 +10,10 @@ const RelatedProducts = ({ category, subcategory, currentId }) => {
     const relatedProducts = useMemo(() => {
         const others = products.filter((product) => product.id !== currentId)
         const sameSubcategory = others.filter(
-            (product) => product.category === category && product.subcategory === subcategory
+            (product) => product.category === category && product.subCategory === subcategory
         )
         const sameCategory = others.filter(
-            (product) => product.category === category && product.subcategory !== subcategory
+            (product) => product.category === category && product.subCategory !== subcategory
         )
         const remaining = others.filter((product) => product.category !== category)
 

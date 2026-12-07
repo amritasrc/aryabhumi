@@ -48,7 +48,7 @@ const ProductView = ({ productData, currency, addToCart }) => {
                     </p>
 
                     <p className='mt-6 max-w-xl font-sans text-sm leading-7 text-olive sm:text-base'>
-                        {productData.desc}
+                        {productData.description}
                     </p>
 
                     {productData.sizes?.length > 0 && (
@@ -192,7 +192,7 @@ const Product = () => {
             <ProductView key={productId} productData={productData} currency={currency} addToCart={addToCart} />
             <RelatedProducts
                 category={productData.category}
-                subcategory={productData.subcategory}
+                subcategory={productData.subCategory}
                 currentId={productData.id}
             />
         </>

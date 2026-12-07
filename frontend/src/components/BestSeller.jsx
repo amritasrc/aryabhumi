@@ -8,7 +8,7 @@ const BestSeller = () => {
     const { products, currency } = useContext(ShopContext)
 
     const bestSellerProducts = useMemo(
-        () => products.filter((item) => item.bestseller),
+        () => products.filter((item) => item.bestSeller),
         [products]
     )
 

@@ -56,7 +56,7 @@ const Collection = () => {
             ? products.filter((product) => selectedCategories.includes(product.category))
             : products
 
-        return [...new Set(source.map((product) => product.subcategory))]
+        return [...new Set(source.map((product) => product.subCategory))]
     }, [products, selectedCategories])
 
     const activeSubcategories = useMemo(
@@ -73,7 +73,7 @@ const Collection = () => {
                 (product) =>
                     product.name.toLowerCase().includes(query) ||
                     product.category.toLowerCase().includes(query) ||
-                    product.subcategory.toLowerCase().includes(query)
+                    product.subCategory.toLowerCase().includes(query)
             )
         }
 
@@ -82,7 +82,7 @@ const Collection = () => {
         }
 
         if (activeSubcategories.length > 0) {
-            result = result.filter((product) => activeSubcategories.includes(product.subcategory))
+            result = result.filter((product) => activeSubcategories.includes(product.subCategory))
         }
 
         switch (sortType) {
@@ -304,7 +304,7 @@ const Collection = () => {
                                         <span className='absolute left-3 top-3 rounded-full border border-sand/80 bg-ivory/90 px-2.5 py-1 font-sans text-[9px] font-semibold tracking-[0.14em] text-olive uppercase backdrop-blur-sm'>
                                             {product.category}
                                         </span>
-                                        {product.bestseller && (
+                                        {product.bestSeller && (
                                             <span className='absolute right-3 top-3 rounded-full bg-forest px-2.5 py-1 font-sans text-[9px] font-semibold tracking-[0.14em] text-[#efe3c4] uppercase'>
                                                 Bestseller
                                             </span>
