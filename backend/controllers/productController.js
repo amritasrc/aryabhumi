@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from 'cloudinary';
 import productModel from '../models/productModel.js'
+import { json } from 'express';
 
 //function for add product
 const addProduct = async (req, res) => {
@@ -28,7 +29,7 @@ const addProduct = async (req, res) => {
             price: Number(price),
             subCategory,
             bestSeller: bestSeller === "true" ? true : false,
-            sizes:JSON.parse(sizes),
+            sizes: JSON.parse(sizes),
             image: imagesUrl,
             date: Date.now(),
         }
@@ -38,21 +39,37 @@ const addProduct = async (req, res) => {
         const product = new productModel(productData);
         await product.save();
 
-        res.json({success: true, message:'Product added!'});
+        res.json({ success: true, message: 'Product added!' });
 
     } catch (error) {
-        console.log(error)
-        res.json({ success: false, error: error.message })
+        console.log(error);
+        res.json({ success: false, error: error.message });
     }
 }
 
 //function for listing product
 const listProduct = async (req, res) => {
 
+    try {
+        const products = await productModel.find({});
+        res.json({ success: true, products })
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, error: error.message })
+    }
+
 }
 
 //function for removing product
 const removeProduct = async (req, res) => {
+
+    try {
+        await productModel.findByIdAndDelete(req.body.id);
+        res.json({ success: true, message: "Product removed!" })
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, error: error.message })
+    }
 
 }
 
