@@ -143,14 +143,14 @@ const Navbar = () => {
                             alt='Aryabhumi'
                             className='h-10 w-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.025] sm:h-11'
                         />
-                        <span aria-hidden='true' className='h-8 w-px bg-sand' />
+                        <span aria-hidden='true' className='hidden h-8 w-px bg-sand lg:block' />
                         <span className='whitespace-nowrap font-serif text-lg font-semibold leading-none tracking-[0.01em] text-forest sm:text-xl'>
                             Aryabhumi
                         </span>
                     </NavLink>
 
                     <nav aria-label='Primary navigation' className='hidden sm:block'>
-                        <ul className='flex items-center gap-4 md:gap-8 lg:gap-12'>
+                        <ul className='flex items-center gap-4 md:gap-6 lg:gap-12'>
                             {navItems.map(({ label, to }) => (
                                 <li key={to}>
                                     <NavLink to={to} end={to === '/'} className={desktopLinkClass}>
