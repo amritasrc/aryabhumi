@@ -1,0 +1,258 @@
+import logo from "./logo.png"
+import heroImg from './heroImg.avif'
+
+export const assets = {
+  logo,
+  heroImg,
+}
+
+export const products = [
+  // HONEY
+  {
+    id: "honey01",
+    name: "Pure Natural Honey",
+    description: "Pure natural honey with a rich taste and golden texture.",
+    price: 299,
+    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=800",
+    category: "Honey",
+    subCategory: "Natural Honey",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-01",
+    bestSeller: true,
+  },
+  {
+    id: "honey02",
+    name: "Multiflora Honey",
+    description: "Naturally collected multiflora honey with a floral taste.",
+    price: 399,
+    image: "https://images.unsplash.com/photo-1471943311424-646960669fbc?w=800",
+    category: "Honey",
+    subCategory: "Multiflora Honey",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-02",
+    bestSeller: false,
+  },
+  {
+    id: "honey03",
+    name: "Forest Honey",
+    description: "Forest-sourced honey with a distinctive natural flavour.",
+    price: 499,
+    image: "https://images.pexels.com/photos/10819687/pexels-photo-10819687.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    category: "Honey",
+    subCategory: "Forest Honey",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-03",
+    bestSeller: true,
+  },
+
+  // PICKLES
+  {
+    id: "pickle01",
+    name: "Mango Pickle",
+    description: "Traditional mango pickle prepared with authentic Indian spices.",
+    price: 149,
+    image: "https://mananfoods.com/cdn/shop/files/Mango_Traditional_1.jpg?v=1763879703&width=1946",
+    category: "Pickles",
+    subCategory: "Mango Pickle",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-04",
+    bestSeller: true,
+  },
+  {
+    id: "pickle02",
+    name: "Lemon Pickle",
+    description: "Tangy lemon pickle with a traditional spicy flavour.",
+    price: 129,
+    image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=800",
+    category: "Pickles",
+    subCategory: "Lemon Pickle",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-05",
+    bestSeller: false,
+  },
+  {
+    id: "pickle03",
+    name: "Mixed Vegetable Pickle",
+    description: "A delicious combination of seasonal vegetables and spices.",
+    price: 179,
+    image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800",
+    category: "Pickles",
+    subCategory: "Mixed Pickle",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-06",
+    bestSeller: false,
+  },
+
+  // VINEGAR
+  {
+    id: "vinegar01",
+    name: "Apple Cider Vinegar",
+    description: "Apple cider vinegar with a naturally tangy flavour.",
+    price: 249,
+    image: "https://images.hollandandbarrettimages.co.uk/productimages/HB/750/048732_A.png",
+    category: "Vinegar",
+    subCategory: "Apple Cider Vinegar",
+    sizes: ["250ml", "500ml", "1L"],
+    date: "2026-11-07",
+    bestSeller: true,
+  },
+  {
+    id: "vinegar02",
+    name: "Natural Fruit Vinegar",
+    description: "Fruit-based vinegar suitable for everyday culinary use.",
+    price: 199,
+    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800",
+    category: "Vinegar",
+    subCategory: "Fruit Vinegar",
+    sizes: ["250ml", "500ml", "1L"],
+    date: "2026-11-08",
+    bestSeller: false,
+  },
+
+  // PAPAD
+  {
+    id: "papad01",
+    name: "Urad Dal Papad",
+    description: "Traditional urad dal papad, perfect for roasting or frying.",
+    price: 99,
+    image: "https://www.maakaaachar.com/cdn/shop/files/download_16.png?v=1765957317&width=1920",
+    category: "Papad",
+    subCategory: "Urad Dal Papad",
+    sizes: ["100g", "200g", "500g"],
+    date: "2026-11-09",
+    bestSeller: true,
+  },
+  {
+    id: "papad02",
+    name: "Masala Papad",
+    description: "Crispy papad with a delicious blend of traditional spices.",
+    price: 119,
+    image: "https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=800",
+    category: "Papad",
+    subCategory: "Masala Papad",
+    sizes: ["100g", "200g", "500g"],
+    date: "2026-11-10",
+    bestSeller: false,
+  },
+
+  // CHIPS
+  {
+    id: "chips01",
+    name: "Banana Chips",
+    description: "Crunchy banana chips for a delicious anytime snack.",
+    price: 99,
+    image: "https://chowpattysweetsandsnacks.com/cdn/shop/files/ChatGPTImageMay9_2025_07_33_00PM.png?v=1746833587&width=480",
+    category: "Chips",
+    subCategory: "Banana Chips",
+    sizes: ["100g", "200g", "500g"],
+    date: "2026-11-11",
+    bestSeller: true,
+  },
+  {
+    id: "chips02",
+    name: "Potato Chips",
+    description: "Golden crispy potato chips with a satisfying crunch.",
+    price: 79,
+    image: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=800",
+    category: "Chips",
+    subCategory: "Potato Chips",
+    sizes: ["100g", "200g", "500g"],
+    date: "2026-11-12",
+    bestSeller: false,
+  },
+
+  // BARI
+  {
+    id: "bari01",
+    name: "Moong Dal Bari",
+    description: "Traditional sun-dried moong dal bari for homemade meals.",
+    price: 149,
+    image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=800",
+    category: "Bari",
+    subCategory: "Moong Dal Bari",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-13",
+    bestSeller: true,
+  },
+  {
+    id: "bari02",
+    name: "Urad Dal Bari",
+    description: "Traditional urad dal bari prepared for everyday cooking.",
+    price: 159,
+    image: "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=800",
+    category: "Bari",
+    subCategory: "Urad Dal Bari",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-14",
+    bestSeller: false,
+  },
+
+  // HERBAL
+  {
+    id: "herbal01",
+    name: "Herbal Amla Candy",
+    description: "Amla-based traditional candy with a sweet and tangy taste.",
+    price: 129,
+    image: "https://ask-ayurveda.com/media/uploads/wiki/Amla_candy.png",
+    category: "Herbal",
+    subCategory: "Amla Candy",
+    sizes: ["100g", "200g", "500g"],
+    date: "2026-11-15",
+    bestSeller: true,
+  },
+  {
+    id: "herbal02",
+    name: "Herbal Digestive Mix",
+    description: "Traditional herbal digestive preparation.",
+    price: 149,
+    image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=800",
+    category: "Herbal",
+    subCategory: "Digestive Mix",
+    sizes: ["100g", "200g", "500g"],
+    date: "2026-11-16",
+    bestSeller: false,
+  },
+
+  // LADDU
+  {
+    id: "laddu01",
+    name: "Besan Laddu",
+    description: "Traditional besan laddus with a rich homemade-style taste.",
+    price: 199,
+    image: "https://divyakhandroyale.com/cdn/shop/files/Gemini_Generated_Image_893wsk893wsk893w.png?v=1760182678",
+    category: "Laddu",
+    subCategory: "Besan Laddu",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-17",
+    bestSeller: true,
+  },
+  {
+    id: "laddu02",
+    name: "Dry Fruit Laddu",
+    description: "Delicious laddus prepared with a combination of dry fruits.",
+    price: 299,
+    image: "https://images.unsplash.com/photo-1605197161470-5d6e3e1c1e7d?w=800",
+    category: "Laddu",
+    subCategory: "Dry Fruit Laddu",
+    sizes: ["250g", "500g", "1kg"],
+    date: "2026-11-18",
+    bestSeller: true,
+  },
+];
+
+// CATEGORIES
+export const categories = [
+  "Honey",
+  "Pickles",
+  "Vinegar",
+  "Papad",
+  "Chips",
+  "Bari",
+  "Herbal",
+  "Laddu",
+];
+
+// BESTSELLERS
+export const bestsellers = products.filter(
+  (product) => product.bestSeller
+);
