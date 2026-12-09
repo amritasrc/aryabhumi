@@ -8,8 +8,10 @@
   --color-bark: #5b4a3a;
   --color-sage: #7b8b6f;
   --color-sage-deep: #5f7053;
+  --color-sage-dark: #4f6045;
   --color-sand: #e5dccb;
   --color-clay: #945f33;
+  --color-honey: #c89a3c;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
 }
 
@@ -44,8 +46,37 @@ body {
   animation: admin-pop 160ms ease-out both;
 }
 
+/* Login surface: warm paper wash with soft sage and honey light. */
+.admin-login-surface {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(123, 139, 111, 0.14), transparent 32rem),
+    radial-gradient(circle at 88% 82%, rgba(200, 154, 60, 0.1), transparent 30rem),
+    linear-gradient(135deg, #faf7f0 0%, #f6f0e5 55%, #f2eadb 100%);
+}
+
+.admin-login-dots {
+  background-image: radial-gradient(rgba(148, 95, 51, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-login-rise {
+  animation: login-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-admin-pop {
+  .animate-admin-pop,
+  .animate-login-rise {
     animation: none;
   }
 }
