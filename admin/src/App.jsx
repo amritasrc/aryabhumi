@@ -4,22 +4,31 @@ import Add from './pages/Add'
 import Dashboard from './pages/Dashboard'
 import List from './pages/List'
 import Orders from './pages/Orders'
+import { useState } from 'react'
+import Login from './components/Login'
 
 const App = () => {
+
+  const [token, setToken] = useState("");
+
   return (
     <div className='flex min-h-screen flex-col bg-cream'>
-      <Navbar />
-      <main className='flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10'>
-        <div className='mx-auto w-full max-w-[90rem]'>
-          <Routes>
-            <Route path='/' element={<Dashboard />} />
-            <Route path='/add' element={<Add />} />
-            <Route path='/list' element={<List />} />
-            <Route path='/orders' element={<Orders />} />
-            <Route path='*' element={<Navigate to='/' replace />} />
-          </Routes>
-        </div>
-      </main>
+
+      {token === "" ? <Login /> : <>
+        <Navbar />
+        <main className='flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10'>
+          <div className='mx-auto w-full max-w-360'>
+            <Routes>
+              <Route path='/' element={<Dashboard />} />
+              <Route path='/add' element={<Add />} />
+              <Route path='/list' element={<List />} />
+              <Route path='/orders' element={<Orders />} />
+              <Route path='*' element={<Navigate to='/' replace />} />
+            </Routes>
+          </div>
+        </main>
+      </>}
+
     </div>
   )
 }
