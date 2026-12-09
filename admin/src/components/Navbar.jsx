@@ -78,7 +78,7 @@ const Navbar = () => {
 
   return (
     <header className='sticky top-0 z-50 border-b border-sand/80 bg-cream/95 shadow-[0_18px_38px_-34px_rgba(61,47,36,0.5)] backdrop-blur-md'>
-      <div className='mx-auto grid h-16 w-full max-w-[90rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[4.5rem] sm:px-6 lg:px-10'>
+      <div className='mx-auto grid h-16 w-full max-w-360 grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-18 sm:px-6 lg:px-10'>
         <Link
           to='/'
           onClick={closeMenus}
