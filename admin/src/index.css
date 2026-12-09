@@ -1,1 +1,51 @@
 @import 'tailwindcss';
+
+/* Aryabhumi admin palette: warm paper, earthy brown ink, and muted sage accents. */
+@theme {
+  --color-cream: #faf7f0;
+  --color-parchment: #f3ecdf;
+  --color-brown: #3d2f24;
+  --color-bark: #5b4a3a;
+  --color-sage: #7b8b6f;
+  --color-sage-deep: #5f7053;
+  --color-sand: #e5dccb;
+  --color-clay: #945f33;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+}
+
+html {
+  background-color: var(--color-cream);
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+  color: var(--color-brown);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Profile dropdown reveal. */
+@keyframes admin-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-admin-pop {
+  animation: admin-pop 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-admin-pop {
+    animation: none;
+  }
+}
