@@ -132,17 +132,21 @@ const Navbar = () => {
             </div>
 
             <header className='sticky top-0 z-50 border-b border-sand bg-ivory/95 shadow-[0_12px_30px_-26px_rgba(34,70,47,0.6)] backdrop-blur-md'>
-                <div className='flex h-20 items-center justify-between gap-4 px-4 sm:h-24 sm:gap-6 sm:px-[5vw] md:px-[7vw] lg:h-26 lg:px-[9vw]'>
+                <div className='flex h-16 items-center justify-between gap-4 px-4 sm:h-[4.5rem] sm:gap-6 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]'>
                     <NavLink
                         to='/'
                         aria-label='Aryabhumi — home'
-                        className='group inline-flex shrink-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70 focus-visible:ring-offset-4 focus-visible:ring-offset-ivory'
+                        className='group flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/70 focus-visible:ring-offset-4 focus-visible:ring-offset-ivory sm:gap-3'
                     >
                         <img
                             src={assets.logo}
                             alt='Aryabhumi'
-                            className='h-17 w-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.025] sm:h-20 lg:h-23'
+                            className='h-10 w-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.025] sm:h-11'
                         />
+                        <span aria-hidden='true' className='h-8 w-px bg-sand' />
+                        <span className='whitespace-nowrap font-serif text-lg font-semibold leading-none tracking-[0.01em] text-forest sm:text-xl'>
+                            Aryabhumi
+                        </span>
                     </NavLink>
 
                     <nav aria-label='Primary navigation' className='hidden sm:block'>
