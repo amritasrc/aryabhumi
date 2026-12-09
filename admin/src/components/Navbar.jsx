@@ -204,10 +204,10 @@ const Navbar = () => {
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
         className={`absolute inset-x-0 top-full z-40 overflow-hidden bg-cream/95 shadow-[0_26px_50px_-32px_rgba(61,47,36,0.55)] backdrop-blur-md transition-all duration-300 ease-out md:hidden ${
-          mobileOpen ? 'max-h-[38rem] opacity-100' : 'max-h-0 opacity-0'
+          mobileOpen ? 'max-h-152 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className='mx-auto w-full max-w-[90rem] border-b border-sand/90 px-4 pb-5 pt-3 sm:px-6'>
+        <div className='mx-auto w-full max-w-360 border-b border-sand/90 px-4 pb-5 pt-3 sm:px-6'>
           <nav aria-label='Mobile admin navigation'>
             <ul className='space-y-1'>
               {navItems.map(({ label, to, icon: Icon, end }) => (
