@@ -19,14 +19,14 @@ const App = () => {
     <div className='flex min-h-screen flex-col bg-cream'>
 
       {token === "" ? <Login setToken={setToken} /> : <>
-        <Navbar />
+        <Navbar setToken={setToken}/>
         <main className='flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10'>
           <div className='mx-auto w-full max-w-360'>
             <Routes>
               <Route path='/' element={<Dashboard />} />
-              <Route path='/add' element={<Add />} />
-              <Route path='/list' element={<List />} />
-              <Route path='/orders' element={<Orders />} />
+              <Route path='/add' element={<Add token={token}/>} />
+              <Route path='/list' element={<List token={token}/>} />
+              <Route path='/orders' element={<Orders token={token}/>} />
               <Route path='*' element={<Navigate to='/' replace />} />
             </Routes>
           </div>

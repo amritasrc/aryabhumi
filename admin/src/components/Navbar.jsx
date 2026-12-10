@@ -44,7 +44,7 @@ const mobileLinkClass = ({ isActive }) =>
       : 'text-brown/70 hover:bg-sage/10 hover:text-brown'
   }`
 
-const Navbar = () => {
+const Navbar = ({setToken}) => {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileRef = useRef(null)
@@ -52,6 +52,13 @@ const Navbar = () => {
   const closeMenus = () => {
     setMobileOpen(false)
     setProfileOpen(false)
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminToken')
+    sessionStorage.removeItem('adminToken')
+    closeMenus()
+    setToken('')
   }
 
   useEffect(() => {
@@ -167,7 +174,7 @@ const Navbar = () => {
                     key={label}
                     type='button'
                     role='menuitem'
-                    onClick={() => setProfileOpen(false)}
+                    onClick={() => (label === 'Logout' ? handleLogout() : setProfileOpen(false))}
                     className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/35 ${
                       tone === 'clay'
                         ? 'text-clay hover:bg-clay/10'
@@ -253,7 +260,7 @@ const Navbar = () => {
                 <button
                   key={label}
                   type='button'
-                  onClick={closeMenus}
+                  onClick={() => (label === 'Logout' ? handleLogout() : closeMenus())}
                   className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/35 ${
                     tone === 'clay'
                       ? 'text-clay hover:bg-clay/10'
