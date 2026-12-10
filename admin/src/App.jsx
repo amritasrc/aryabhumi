@@ -7,14 +7,18 @@ import Orders from './pages/Orders'
 import { useState } from 'react'
 import Login from './components/Login'
 
+export const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
 const App = () => {
 
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(
+    () => localStorage.getItem('adminToken') || sessionStorage.getItem('adminToken') || ''
+  );
 
   return (
     <div className='flex min-h-screen flex-col bg-cream'>
 
-      {token === "" ? <Login /> : <>
+      {token === "" ? <Login setToken={setToken} /> : <>
         <Navbar />
         <main className='flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10'>
           <div className='mx-auto w-full max-w-360'>

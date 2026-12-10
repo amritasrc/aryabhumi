@@ -8,6 +8,8 @@ import {
   Mail,
   ShieldCheck,
 } from './icons'
+import axios from 'axios'
+import { backendUrl } from '../App'
 
 const inputBaseClass =
   'h-12 w-full rounded-xl border border-sand bg-cream/40 pl-11 text-sm text-brown transition-all duration-200 placeholder:text-brown/35 hover:border-sage/40 focus:border-sage focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/20'
@@ -17,13 +19,15 @@ const passwordInputClass = `${inputBaseClass} pr-12`
 
 const year = new Date().getFullYear()
 
-const Login = () => {
+const Login = ({ setToken }) => {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     remember: false,
   })
   const [showPassword, setShowPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target
@@ -33,9 +37,39 @@ const Login = () => {
     }))
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    // Admin authentication will be connected to the backend endpoint here.
+    setError('')
+
+    if (!formData.email.trim() || !formData.password) {
+      setError('Please enter your email and password.')
+      return
+    }
+
+    try {
+      setIsLoading(true)
+      const response = await axios.post(`${backendUrl}/api/user/admin`, {
+        email: formData.email.trim(),
+        password: formData.password,
+      })
+
+      if (response.data.success) {
+        const storage = formData.remember ? localStorage : sessionStorage
+        localStorage.removeItem('adminToken')
+        sessionStorage.removeItem('adminToken')
+        storage.setItem('adminToken', response.data.token)
+        setToken(response.data.token)
+      } else {
+        setError(response.data.message || 'Invalid credentials!')
+      }
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          'Unable to reach the server. Please try again.'
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -91,6 +125,15 @@ const Login = () => {
             <p className='mt-2 text-sm leading-relaxed text-brown/60'>
               Sign in to access your Aryabhumi administration dashboard.
             </p>
+
+            {error && (
+              <p
+                role='alert'
+                className='mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] leading-relaxed text-red-700'
+              >
+                {error}
+              </p>
+            )}
 
             <form onSubmit={handleSubmit} className='mt-7'>
               <div>
@@ -202,14 +245,24 @@ const Login = () => {
 
               <button
                 type='submit'
-                className='group mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sage-deep px-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-cream shadow-[0_16px_30px_-18px_rgba(79,96,69,0.9)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-sage-dark hover:shadow-[0_20px_34px_-16px_rgba(79,96,69,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-white'
+                disabled={isLoading}
+                className='group mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sage-deep px-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-cream shadow-[0_16px_30px_-18px_rgba(79,96,69,0.9)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-sage-dark hover:shadow-[0_20px_34px_-16px_rgba(79,96,69,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:bg-sage-deep'
               >
-                Sign In to Dashboard
-                <ArrowRight
-                  size={16}
-                  strokeWidth={1.9}
-                  className='text-honey transition-transform duration-200 group-hover:translate-x-0.5'
-                />
+                {isLoading ? (
+                  <>
+                    <span className='h-4 w-4 animate-spin rounded-full border-2 border-cream/40 border-t-cream' />
+                    Signing In...
+                  </>
+                ) : (
+                  <>
+                    Sign In to Dashboard
+                    <ArrowRight
+                      size={16}
+                      strokeWidth={1.9}
+                      className='text-honey transition-transform duration-200 group-hover:translate-x-0.5'
+                    />
+                  </>
+                )}
               </button>
             </form>
 
