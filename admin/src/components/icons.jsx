@@ -141,3 +141,37 @@ export const ShieldCheck = (props) => (
     <path d='m9 12 2 2 4-4' />
   </Icon>
 )
+
+export const ImagePlus = (props) => (
+  <Icon {...props}>
+    <path d='M16 5h6' />
+    <path d='M19 2v6' />
+    <path d='M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5' />
+    <path d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' />
+    <circle cx='9' cy='9' r='2' />
+  </Icon>
+)
+
+export const Trash2 = (props) => (
+  <Icon {...props}>
+    <path d='M3 6h18' />
+    <path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' />
+    <path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' />
+    <line x1='10' x2='10' y1='11' y2='17' />
+    <line x1='14' x2='14' y1='11' y2='17' />
+  </Icon>
+)
+
+export const Check = (props) => (
+  <Icon {...props}>
+    <path d='M20 6 9 17l-5-5' />
+  </Icon>
+)
+
+export const AlertCircle = (props) => (
+  <Icon {...props}>
+    <circle cx='12' cy='12' r='10' />
+    <line x1='12' x2='12' y1='8' y2='12' />
+    <line x1='12' x2='12.01' y1='16' y2='16' />
+  </Icon>
+)
