@@ -6,7 +6,7 @@ import { json } from 'express';
 const addProduct = async (req, res) => {
     try {
 
-        const { name, description, price, category, subCategory, sizes, bestSeller } = req.body;
+        const { name, description, price, offerPrice, category, subCategory, sizes, bestSeller } = req.body;
 
         const image1 = req.files.image1?.[0];
         const image2 = req.files.image2?.[0];
@@ -27,6 +27,7 @@ const addProduct = async (req, res) => {
             description,
             category,
             price: Number(price),
+            ...(offerPrice ? { offerPrice: Number(offerPrice) } : {}),
             subCategory,
             bestSeller: bestSeller === "true" ? true : false,
             sizes: JSON.parse(sizes),

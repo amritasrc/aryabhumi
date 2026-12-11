@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import axios from 'axios'
-import { backendUrl } from '../App'
+import { backendUrl, currency } from '../App'
 import { categories, products } from '../assets/assets'
 import {
   AlertCircle,
@@ -34,6 +34,7 @@ const Add = ({ token }) => {
     category: '',
     subCategory: '',
     price: '',
+    offerPrice: '',
     bestSeller: false,
   })
   const [selectedSizes, setSelectedSizes] = useState([])
@@ -145,6 +146,15 @@ const Add = ({ token }) => {
       next.price = 'Enter a valid price greater than 0.'
     }
 
+    if (formData.offerPrice.trim()) {
+      const offerPrice = Number(formData.offerPrice)
+      if (!Number.isFinite(offerPrice) || offerPrice <= 0) {
+        next.offerPrice = 'Enter a valid offer price greater than 0.'
+      } else if (Number.isFinite(price) && offerPrice >= price) {
+        next.offerPrice = 'Offer price should be less than the product price.'
+      }
+    }
+
     if (selectedSizes.length === 0) next.sizes = 'Select at least one size.'
     if (selectedImageCount === 0) next.images = 'Add at least one product image.'
 
@@ -161,6 +171,7 @@ const Add = ({ token }) => {
       category: '',
       subCategory: '',
       price: '',
+      offerPrice: '',
       bestSeller: false,
     })
     setSelectedSizes([])
@@ -185,6 +196,9 @@ const Add = ({ token }) => {
     payload.append('name', formData.name.trim())
     payload.append('description', formData.description.trim())
     payload.append('price', String(Number(formData.price)))
+    if (formData.offerPrice.trim()) {
+      payload.append('offerPrice', String(Number(formData.offerPrice)))
+    }
     payload.append('category', formData.category)
     payload.append('subCategory', formData.subCategory.trim())
     payload.append('sizes', JSON.stringify(selectedSizes))
@@ -470,7 +484,7 @@ const Add = ({ token }) => {
                 </label>
                 <div className='relative'>
                   <span className='pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-brown/45'>
-                    ₹
+                    {currency}
                   </span>
                   <input
                     id='product-price'
@@ -494,30 +508,60 @@ const Add = ({ token }) => {
                 )}
               </div>
 
-              <div className='flex flex-col justify-end'>
-                <span className={fieldLabelClass}>Availability</span>
-                <label
-                  htmlFor='product-bestseller'
-                  className='flex h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-sand bg-cream/40 px-4 text-sm text-brown/70 transition-colors duration-200 hover:border-sage/40 hover:text-brown'
-                >
-                  <span className='relative flex h-4 w-4 shrink-0 items-center justify-center'>
-                    <input
-                      id='product-bestseller'
-                      name='bestSeller'
-                      type='checkbox'
-                      checked={formData.bestSeller}
-                      onChange={handleChange}
-                      className='peer h-4 w-4 cursor-pointer appearance-none rounded border border-sand bg-white transition-colors duration-200 checked:border-sage-deep checked:bg-sage-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
-                    />
-                    <Check
-                      size={12}
-                      strokeWidth={2.6}
-                      className='pointer-events-none absolute text-white opacity-0 transition-opacity duration-200 peer-checked:opacity-100'
-                    />
-                  </span>
-                  Mark as bestseller
+              <div>
+                <label htmlFor='product-offer-price' className={fieldLabelClass}>
+                  Offer Price <span className='normal-case tracking-normal'>(optional)</span>
                 </label>
+                <div className='relative'>
+                  <span className='pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-brown/45'>
+                    {currency}
+                  </span>
+                  <input
+                    id='product-offer-price'
+                    name='offerPrice'
+                    type='number'
+                    inputMode='decimal'
+                    min='0'
+                    step='0.01'
+                    value={formData.offerPrice}
+                    onChange={handleChange}
+                    placeholder='0.00'
+                    aria-invalid={Boolean(errors.offerPrice)}
+                    aria-describedby={errors.offerPrice ? 'product-offer-price-error' : undefined}
+                    className={`${inputClass} pl-8 ${errors.offerPrice ? invalidClass : ''}`}
+                  />
+                </div>
+                {errors.offerPrice && (
+                  <p id='product-offer-price-error' className={errorTextClass}>
+                    {errors.offerPrice}
+                  </p>
+                )}
               </div>
+            </div>
+
+            <div>
+              <span className={fieldLabelClass}>Availability</span>
+              <label
+                htmlFor='product-bestseller'
+                className='flex h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-sand bg-cream/40 px-4 text-sm text-brown/70 transition-colors duration-200 hover:border-sage/40 hover:text-brown sm:max-w-xs'
+              >
+                <span className='relative flex h-4 w-4 shrink-0 items-center justify-center'>
+                  <input
+                    id='product-bestseller'
+                    name='bestSeller'
+                    type='checkbox'
+                    checked={formData.bestSeller}
+                    onChange={handleChange}
+                    className='peer h-4 w-4 cursor-pointer appearance-none rounded border border-sand bg-white transition-colors duration-200 checked:border-sage-deep checked:bg-sage-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
+                  />
+                  <Check
+                    size={12}
+                    strokeWidth={2.6}
+                    className='pointer-events-none absolute text-white opacity-0 transition-opacity duration-200 peer-checked:opacity-100'
+                  />
+                </span>
+                Mark as bestseller
+              </label>
             </div>
 
             <div>

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
-import { backendUrl } from '../App'
+import { backendUrl, currency } from '../App'
 import { AlertCircle, Package, RotateCcw, Trash2 } from '../components/icons'
-
-const currency = '₹'
 
 const skeletonRows = Array.from({ length: 6 }, (_, index) => index)
 
@@ -23,6 +21,20 @@ const getProductImage = (product) => {
     return product.image.find(Boolean) || ''
   }
   return product.image || ''
+}
+
+const getOfferPrice = (product) => {
+  if (product.offerPrice === undefined || product.offerPrice === null || product.offerPrice === '') {
+    return null
+  }
+
+  const offerPrice = Number(product.offerPrice)
+  const price = Number(product.price)
+
+  if (!Number.isFinite(offerPrice) || offerPrice <= 0) return null
+  if (Number.isFinite(price) && offerPrice >= price) return null
+
+  return product.offerPrice
 }
 
 const List = ({ token }) => {
@@ -232,6 +244,7 @@ const List = ({ token }) => {
             <div className='space-y-3 p-4 md:hidden'>
               {list.map((product) => {
                 const image = getProductImage(product)
+                const offerPrice = getOfferPrice(product)
                 const isDeleting = deletingId === product._id
 
                 return (
@@ -280,9 +293,20 @@ const List = ({ token }) => {
                         <p className='text-[10px] font-semibold uppercase tracking-[0.14em] text-brown/45'>
                           Price
                         </p>
-                        <p className='mt-1 text-sm font-semibold text-brown'>
-                          {currency}{formatPrice(product.price)}
-                        </p>
+                        {offerPrice ? (
+                          <div className='mt-1 flex flex-wrap items-baseline gap-x-2'>
+                            <p className='text-sm font-semibold text-clay' title='Offer price'>
+                              {currency}{formatPrice(offerPrice)}
+                            </p>
+                            <p className='text-[11px] text-brown/45 line-through'>
+                              {currency}{formatPrice(product.price)}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className='mt-1 text-sm font-semibold text-brown'>
+                            {currency}{formatPrice(product.price)}
+                          </p>
+                        )}
                       </div>
                       <div>
                         <p className='text-[10px] font-semibold uppercase tracking-[0.14em] text-brown/45'>
@@ -330,6 +354,7 @@ const List = ({ token }) => {
                   <tbody>
                     {list.map((product) => {
                       const image = getProductImage(product)
+                      const offerPrice = getOfferPrice(product)
                       const isDeleting = deletingId === product._id
 
                       return (
@@ -361,8 +386,24 @@ const List = ({ token }) => {
                           <td className='border-b border-sand/50 px-5 py-4 align-middle text-sm text-brown/65'>
                             {product.category || '—'}
                           </td>
-                          <td className='border-b border-sand/50 px-5 py-4 align-middle text-sm font-semibold text-brown'>
-                            {currency}{formatPrice(product.price)}
+                          <td className='border-b border-sand/50 px-5 py-4 align-middle'>
+                            {offerPrice ? (
+                              <div className='flex flex-col'>
+                                <span
+                                  className='text-sm font-semibold text-clay'
+                                  title='Offer price'
+                                >
+                                  {currency}{formatPrice(offerPrice)}
+                                </span>
+                                <span className='text-[11px] text-brown/45 line-through'>
+                                  {currency}{formatPrice(product.price)}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className='text-sm font-semibold text-brown'>
+                                {currency}{formatPrice(product.price)}
+                              </span>
+                            )}
                           </td>
                           <td className='border-b border-sand/50 px-5 py-4 align-middle'>
                             <span

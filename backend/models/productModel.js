@@ -13,6 +13,9 @@ const productSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    offerPrice: {
+        type: Number,
+    },
     image: {
         type: Array,
         required: true,
