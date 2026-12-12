@@ -168,6 +168,13 @@ export const Check = (props) => (
   </Icon>
 )
 
+export const Plus = (props) => (
+  <Icon {...props}>
+    <path d='M5 12h14' />
+    <path d='M12 5v14' />
+  </Icon>
+)
+
 export const AlertCircle = (props) => (
   <Icon {...props}>
     <circle cx='12' cy='12' r='10' />

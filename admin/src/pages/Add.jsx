@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ImagePlus,
   PackagePlus,
+  Plus,
   Trash2,
 } from '../components/icons'
 
@@ -38,6 +39,8 @@ const Add = ({ token }) => {
     bestSeller: false,
   })
   const [selectedSizes, setSelectedSizes] = useState([])
+  const [customSize, setCustomSize] = useState('')
+  const [customSizeError, setCustomSizeError] = useState('')
   const [images, setImages] = useState(emptySlots)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ type: '', message: '' })
@@ -66,6 +69,11 @@ const Add = ({ token }) => {
       return (aIndex === -1 ? SIZE_ORDER.length : aIndex) - (bIndex === -1 ? SIZE_ORDER.length : bIndex)
     })
   }, [])
+
+  const allSizeOptions = useMemo(() => {
+    const customSizes = selectedSizes.filter((size) => !sizeOptions.includes(size))
+    return [...sizeOptions, ...customSizes]
+  }, [selectedSizes, sizeOptions])
 
   const subCategoryOptions = useMemo(() => {
     const source = formData.category
@@ -100,6 +108,50 @@ const Add = ({ token }) => {
       current.includes(size) ? current.filter((item) => item !== size) : [...current, size]
     )
     clearFieldError('sizes')
+  }
+
+  const handleCustomSizeChange = (event) => {
+    setCustomSize(event.target.value)
+    if (customSizeError) setCustomSizeError('')
+  }
+
+  const addCustomSize = () => {
+    const size = customSize.trim().replace(/\s+/g, ' ')
+
+    if (!size) {
+      setCustomSizeError('Enter a size, e.g. 750g or 1.5L.')
+      return
+    }
+
+    if (size.length > 20) {
+      setCustomSizeError('Size should be 20 characters or fewer.')
+      return
+    }
+
+    const existing = allSizeOptions.find((option) => option.toLowerCase() === size.toLowerCase())
+
+    if (existing) {
+      if (!selectedSizes.includes(existing)) {
+        setSelectedSizes((current) => [...current, existing])
+        setCustomSize('')
+        setCustomSizeError('')
+        clearFieldError('sizes')
+        return
+      }
+      setCustomSizeError('This size is already selected.')
+      return
+    }
+
+    setSelectedSizes((current) => [...current, size])
+    setCustomSize('')
+    setCustomSizeError('')
+    clearFieldError('sizes')
+  }
+
+  const handleCustomSizeKeyDown = (event) => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    addCustomSize()
   }
 
   const handleImageChange = (index, event) => {
@@ -175,6 +227,8 @@ const Add = ({ token }) => {
       bestSeller: false,
     })
     setSelectedSizes([])
+    setCustomSize('')
+    setCustomSizeError('')
     setImages(emptySlots())
     setErrors({})
   }
@@ -582,7 +636,7 @@ const Add = ({ token }) => {
                 aria-describedby={errors.sizes ? 'product-sizes-error' : undefined}
                 className='flex flex-wrap gap-2'
               >
-                {sizeOptions.map((size) => {
+                {allSizeOptions.map((size) => {
                   const isSelected = selectedSizes.includes(size)
                   return (
                     <button
@@ -601,6 +655,40 @@ const Add = ({ token }) => {
                   )
                 })}
               </div>
+
+              <div className='mt-3'>
+                <label htmlFor='custom-size' className='sr-only'>
+                  Add a custom size
+                </label>
+                <div className='flex flex-col gap-2 sm:flex-row sm:items-start'>
+                  <input
+                    id='custom-size'
+                    type='text'
+                    value={customSize}
+                    onChange={handleCustomSizeChange}
+                    onKeyDown={handleCustomSizeKeyDown}
+                    placeholder='Add a custom size, e.g. 750g'
+                    maxLength={20}
+                    aria-invalid={Boolean(customSizeError)}
+                    aria-describedby={customSizeError ? 'custom-size-error' : undefined}
+                    className={`${inputClass} sm:max-w-xs ${customSizeError ? invalidClass : ''}`}
+                  />
+                  <button
+                    type='button'
+                    onClick={addCustomSize}
+                    className='inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-sage/40 bg-sage/10 px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-deep transition-colors duration-200 hover:border-sage/70 hover:bg-sage/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40'
+                  >
+                    <Plus size={14} strokeWidth={2.2} />
+                    Add size
+                  </button>
+                </div>
+                {customSizeError && (
+                  <p id='custom-size-error' className={errorTextClass} role='alert'>
+                    {customSizeError}
+                  </p>
+                )}
+              </div>
+
               {errors.sizes && (
                 <p id='product-sizes-error' className={errorTextClass}>
                   {errors.sizes}
