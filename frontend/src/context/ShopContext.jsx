@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState } from "react";
-import { products } from '../assets/assets'
 import { useNavigate } from "react-router-dom";
+import axios from 'axios';
 
 export const ShopContext = createContext();
 
@@ -54,10 +54,14 @@ const ShopContextProvider = (props) => {
 
     const currency = '₹';
     const delivery_fee = 10;
+    const backendUrl = import.meta.env.VITE_BACKEND_URL
     const [search, setSearch] = useState("");
     const [showSearch, setShowSearch] = useState(false);
     const [cartItems, setCartItems] = useState({});
     const [orders, setOrders] = useState([]);
+    const [products, setProducts] = useState([]);
+    const [productsError, setProductsError] = useState("");
+    const [loadingProducts, setLoadingProducts] = useState(true);
     const navigate = useNavigate();
 
     const addToCart = async (itemId, size) => {
@@ -136,8 +140,35 @@ const ShopContextProvider = (props) => {
         console.log(cartItems);
     }, [cartItems])
 
+    const getProductsData = async () => {
+        try {
+            setLoadingProducts(true);
+            setProductsError("");
+
+            const response = await axios.get(backendUrl + '/api/product/list');
+
+            if (response.data.success) {
+                setProducts(response.data.products);
+            } else {
+                setProductsError(response.data.message || "Failed to load products. Please try again.");
+            }
+        } catch (error) {
+            console.error("Error fetching products:", error);
+            setProductsError(
+                error.response?.data?.message
+                    || "Unable to reach the server. Please check your connection and try again."
+            );
+        } finally {
+            setLoadingProducts(false);
+        }
+    }
+
+    useEffect(() => {
+        getProductsData();
+    }, [])
+
     const value = {
-        products, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, getCartAmount, orders, placeOrder, navigate
+        products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, getCartAmount, orders, placeOrder, navigate, backendUrl
     }
 
     return (
