@@ -4,6 +4,73 @@ import { Link, useParams } from 'react-router-dom'
 import { ShopContext } from '../context/ShopContext'
 import RelatedProducts from '../components/RelatedProducts'
 
+const ProductGallery = ({ product }) => {
+    const images = useMemo(() => {
+        const list = Array.isArray(product.images) ? product.images.filter(Boolean) : []
+        if (list.length > 0) return list
+        return product.image ? [product.image] : []
+    }, [product])
+
+    const [activeImage, setActiveImage] = useState(0)
+    const currentImage = images[activeImage] || images[0] || ''
+
+    return (
+        <div className='lg:sticky lg:top-28 lg:self-start'>
+            <div className='overflow-hidden rounded-3xl border border-sand/70 bg-linear-to-b from-[#f7f2e6] to-[#efe6d4]'>
+                {currentImage ? (
+                    <img
+                        src={currentImage}
+                        alt={images.length > 1 ? `${product.name} - image ${activeImage + 1}` : product.name}
+                        className='aspect-square w-full object-contain p-6 sm:p-8 lg:p-10'
+                    />
+                ) : (
+                    <div className='flex aspect-square items-center justify-center'>
+                        <span className='font-sans text-[11px] font-semibold tracking-[0.2em] text-brown/50 uppercase'>
+                            No image available
+                        </span>
+                    </div>
+                )}
+            </div>
+
+            {images.length > 1 && (
+                <div
+                    className='mt-4 flex flex-wrap gap-3 sm:mt-5'
+                    role='group'
+                    aria-label='Product images'
+                >
+                    {images.map((image, index) => {
+                        const active = index === activeImage
+                        return (
+                            <button
+                                key={`${image}-${index}`}
+                                type='button'
+                                onClick={() => setActiveImage(index)}
+                                aria-label={`View image ${index + 1} of ${images.length}`}
+                                aria-pressed={active}
+                                className={`h-20 w-20 overflow-hidden rounded-2xl border bg-linear-to-b from-[#f7f2e6] to-[#efe6d4] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:h-24 sm:w-24 ${
+                                    active
+                                        ? 'border-forest ring-2 ring-honey/40'
+                                        : 'border-sand/70 hover:border-honey/70'
+                                }`}
+                            >
+                                <img
+                                    src={image}
+                                    alt=''
+                                    loading='lazy'
+                                    decoding='async'
+                                    className={`h-full w-full object-contain p-2 transition-opacity duration-200 ${
+                                        active ? 'opacity-100' : 'opacity-70 hover:opacity-100'
+                                    }`}
+                                />
+                            </button>
+                        )
+                    })}
+                </div>
+            )}
+        </div>
+    )
+}
+
 const ProductView = ({ productData, currency, addToCart }) => {
     const [selectedSize, setSelectedSize] = useState('')
     const [added, setAdded] = useState(false)
@@ -24,15 +91,7 @@ const ProductView = ({ productData, currency, addToCart }) => {
     return (
         <section className='pt-8 pb-16 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24'>
             <div className='grid gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16'>
-                <div className='lg:sticky lg:top-28 lg:self-start'>
-                    <div className='overflow-hidden rounded-3xl border border-sand/70 bg-linear-to-b from-[#f7f2e6] to-[#efe6d4]'>
-                        <img
-                            src={productData.image}
-                            alt={productData.name}
-                            className='aspect-square w-full object-contain p-6 sm:p-8 lg:p-10'
-                        />
-                    </div>
-                </div>
+                <ProductGallery product={productData} />
 
                 <div className='min-w-0'>
                     <p className='font-sans text-[11px] font-semibold tracking-[0.22em] text-clay uppercase'>
