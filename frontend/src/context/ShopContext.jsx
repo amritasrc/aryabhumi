@@ -50,6 +50,19 @@ const createOrderFromCart = (cartData, deliveryFee, details = {}) => {
     };
 };
 
+// Backend products use `_id` and store images as an array. The UI expects a
+// single `id` and a string `image`, so normalize the shape once here.
+const normalizeProduct = (product) => {
+    const images = (Array.isArray(product.image) ? product.image : [product.image]).filter(Boolean);
+
+    return {
+        ...product,
+        id: product.id || product._id,
+        image: images[0] || '',
+        images,
+    };
+};
+
 const ShopContextProvider = (props) => {
 
     const currency = '₹';
@@ -148,7 +161,7 @@ const ShopContextProvider = (props) => {
             const response = await axios.get(backendUrl + '/api/product/list');
 
             if (response.data.success) {
-                setProducts(response.data.products);
+                setProducts((response.data.products || []).map(normalizeProduct));
             } else {
                 setProductsError(response.data.message || "Failed to load products. Please try again.");
             }
