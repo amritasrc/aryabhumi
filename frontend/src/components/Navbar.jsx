@@ -21,7 +21,7 @@ const navItems = [
 ]
 
 const profileItems = [
-    { label: 'My Profile', icon: FiUser },
+    { label: 'My Profile', icon: FiUser, to: '/profile' },
     { label: 'Orders', icon: FiPackage, to: '/orders' },
     { label: 'Logout', icon: FiLogOut },
 ]
@@ -57,18 +57,33 @@ const ProfileItem = ({ icon: Icon, label, to, onNavigate }) => {
     )
 }
 
-const ProfileMenuItems = ({ onNavigate, onLogout }) => (
+const ProfileMenuItems = ({ isAuthenticated, onNavigate, onLogout }) => (
     <div className='rounded-xl border border-sand bg-ivory p-2 shadow-[0_18px_40px_-24px_rgba(34,70,47,0.55)]'>
         <div role='menu' aria-label='Account options'>
-            <ProfileItem icon={profileItems[0].icon} label={profileItems[0].label} onNavigate={onNavigate} />
-            <ProfileItem
-                icon={profileItems[1].icon}
-                label={profileItems[1].label}
-                to={profileItems[1].to}
-                onNavigate={onNavigate}
-            />
-            <div role='separator' className='my-1 h-px bg-sand/70' />
-            <ProfileItem icon={profileItems[2].icon} label={profileItems[2].label} onNavigate={onLogout} />
+            {isAuthenticated ? (
+                <>
+                    <ProfileItem
+                        icon={profileItems[0].icon}
+                        label={profileItems[0].label}
+                        to={profileItems[0].to}
+                        onNavigate={onNavigate}
+                    />
+                    <ProfileItem
+                        icon={profileItems[1].icon}
+                        label={profileItems[1].label}
+                        to={profileItems[1].to}
+                        onNavigate={onNavigate}
+                    />
+                    <div role='separator' className='my-1 h-px bg-sand/70' />
+                    <ProfileItem
+                        icon={profileItems[2].icon}
+                        label={profileItems[2].label}
+                        onNavigate={onLogout}
+                    />
+                </>
+            ) : (
+                <ProfileItem icon={FiUser} label='Login / Sign Up' to='/login' onNavigate={onNavigate} />
+            )}
         </div>
     </div>
 )
@@ -86,11 +101,12 @@ const CartBadge = ({ inline = false, count = 0 }) => (
 )
 
 const Navbar = () => {
-    const { setShowSearch, getCartCount, logout, navigate } = useContext(ShopContext)
+    const { setShowSearch, getCartCount, token, logout, navigate } = useContext(ShopContext)
     const [menuOpen, setMenuOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
     const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
     const cartCount = getCartCount()
+    const isAuthenticated = Boolean(token)
 
     const handleLogout = () => {
         logout()
@@ -100,9 +116,14 @@ const Navbar = () => {
         navigate('/')
     }
 
+    const handleProfileClick = () => {
+        setProfileOpen(false)
+        setMobileProfileOpen(false)
+        navigate(isAuthenticated ? '/profile' : '/login')
+    }
+
     const desktopProfileRef = useRef(null)
     const mobileProfileRef = useRef(null)
-    const hoveredProfileRef = useRef(false)
 
     useEffect(() => {
         const closeOnEscape = (event) => {
@@ -192,12 +213,10 @@ const Navbar = () => {
                             className='relative'
                             onPointerEnter={(event) => {
                                 if (event.pointerType !== 'mouse') return
-                                hoveredProfileRef.current = true
                                 setProfileOpen(true)
                             }}
                             onPointerLeave={(event) => {
                                 if (event.pointerType !== 'mouse') return
-                                hoveredProfileRef.current = false
                                 setProfileOpen(false)
                             }}
                             onFocus={() => setProfileOpen(true)}
@@ -205,28 +224,25 @@ const Navbar = () => {
                                 if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false)
                             }}
                         >
-                            <Link to='/login'>
-                                <button
-                                    type='button'
-                                    aria-label='Account menu'
-                                    aria-haspopup='menu'
-                                    aria-expanded={profileOpen}
-                                    onClick={(event) => {
-                                        if (hoveredProfileRef.current || event.detail === 0) return
-                                        setProfileOpen((open) => !open)
-                                    }}
-                                    className={iconButtonClass}
-                                >
-                                    <FiUser size={19} strokeWidth={1.6} />
-                                </button>
-                            </Link>
+                            <button
+                                type='button'
+                                aria-label={isAuthenticated ? 'My profile' : 'Login'}
+                                onClick={handleProfileClick}
+                                className={iconButtonClass}
+                            >
+                                <FiUser size={19} strokeWidth={1.6} />
+                            </button>
                             <div
                                 id='account-menu'
                                 aria-hidden={!profileOpen}
                                 inert={!profileOpen}
                                 className={`popover absolute right-0 top-full z-50 w-56 pt-3 ${profileOpen ? 'popover-open' : ''}`}
                             >
-                                <ProfileMenuItems onNavigate={() => setProfileOpen(false)} onLogout={handleLogout} />
+                                <ProfileMenuItems
+                                    isAuthenticated={isAuthenticated}
+                                    onNavigate={() => setProfileOpen(false)}
+                                    onLogout={handleLogout}
+                                />
                             </div>
                         </div>
 
@@ -293,32 +309,47 @@ const Navbar = () => {
                             <div ref={mobileProfileRef}>
                                 <button
                                     type='button'
-                                    onClick={() => setMobileProfileOpen((open) => !open)}
-                                    aria-expanded={mobileProfileOpen}
-                                    aria-controls='mobile-account-menu'
+                                    onClick={() => {
+                                        if (!isAuthenticated) {
+                                            setMenuOpen(false)
+                                            navigate('/login')
+                                            return
+                                        }
+                                        setMobileProfileOpen((open) => !open)
+                                    }}
+                                    aria-expanded={isAuthenticated ? mobileProfileOpen : undefined}
+                                    aria-controls={isAuthenticated ? 'mobile-account-menu' : undefined}
                                     className='flex min-h-12 w-full items-center justify-between border-b border-sand/70 py-3 text-left font-serif text-[13px] tracking-[0.18em] text-olive uppercase transition-colors hover:text-forest focus-visible:outline-none focus-visible:text-forest'
                                 >
                                     <span className='flex items-center gap-3'>
                                         <FiUser size={18} strokeWidth={1.6} className='text-forest' />
                                         Account
                                     </span>
-                                    <FiChevronDown
-                                        size={16}
-                                        strokeWidth={1.6}
-                                        className={`text-honey transition-transform duration-300 ${mobileProfileOpen ? 'rotate-180' : ''}`}
-                                    />
+                                    {isAuthenticated && (
+                                        <FiChevronDown
+                                            size={16}
+                                            strokeWidth={1.6}
+                                            className={`text-honey transition-transform duration-300 ${mobileProfileOpen ? 'rotate-180' : ''}`}
+                                        />
+                                    )}
                                 </button>
-                                <div
-                                    id='mobile-account-menu'
-                                    inert={!mobileProfileOpen}
-                                    className={`disclosure ${mobileProfileOpen ? 'disclosure-open' : ''}`}
-                                >
-                                    <div>
-                                        <div className='mb-3'>
-                                            <ProfileMenuItems onNavigate={() => setMobileProfileOpen(false)} onLogout={handleLogout} />
+                                {isAuthenticated && (
+                                    <div
+                                        id='mobile-account-menu'
+                                        inert={!mobileProfileOpen}
+                                        className={`disclosure ${mobileProfileOpen ? 'disclosure-open' : ''}`}
+                                    >
+                                        <div>
+                                            <div className='mb-3'>
+                                                <ProfileMenuItems
+                                                    isAuthenticated
+                                                    onNavigate={() => setMobileProfileOpen(false)}
+                                                    onLogout={handleLogout}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                )}
                             </div>
 
                             <Link
