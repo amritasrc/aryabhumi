@@ -79,6 +79,17 @@ const registerUser = async (req, res) => {
     }
 }
 
+//route for logged-in user profile
+const getProfile = async (req, res) => {
+    try {
+        const { _id, name, email } = req.user;
+        res.json({ success: true, user: { id: _id, name, email } });
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, error: error.message })
+    }
+}
+
 //route for admin login
 const adminLogin = async (req, res) => {
 
@@ -98,4 +109,4 @@ const adminLogin = async (req, res) => {
 
 }
 
-export { loginUser, registerUser, adminLogin }
+export { loginUser, registerUser, adminLogin, getProfile }
