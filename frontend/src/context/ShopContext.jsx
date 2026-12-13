@@ -215,10 +215,16 @@ const ShopContextProvider = (props) => {
         saveAuthToken(response.data.token, true);
     };
 
+    const logout = () => {
+        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
+        setToken('');
+    };
+
     const value = {
         products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search, 
         setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, 
-        getCartAmount, orders, placeOrder, navigate, backendUrl, token, login, signup
+        getCartAmount, orders, placeOrder, navigate, backendUrl, token, login, signup, logout
     }
 
     return (

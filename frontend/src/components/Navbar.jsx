@@ -57,7 +57,7 @@ const ProfileItem = ({ icon: Icon, label, to, onNavigate }) => {
     )
 }
 
-const ProfileMenuItems = ({ onNavigate }) => (
+const ProfileMenuItems = ({ onNavigate, onLogout }) => (
     <div className='rounded-xl border border-sand bg-ivory p-2 shadow-[0_18px_40px_-24px_rgba(34,70,47,0.55)]'>
         <div role='menu' aria-label='Account options'>
             <ProfileItem icon={profileItems[0].icon} label={profileItems[0].label} onNavigate={onNavigate} />
@@ -68,7 +68,7 @@ const ProfileMenuItems = ({ onNavigate }) => (
                 onNavigate={onNavigate}
             />
             <div role='separator' className='my-1 h-px bg-sand/70' />
-            <ProfileItem icon={profileItems[2].icon} label={profileItems[2].label} onNavigate={onNavigate} />
+            <ProfileItem icon={profileItems[2].icon} label={profileItems[2].label} onNavigate={onLogout} />
         </div>
     </div>
 )
@@ -86,11 +86,19 @@ const CartBadge = ({ inline = false, count = 0 }) => (
 )
 
 const Navbar = () => {
-    const { setShowSearch, getCartCount } = useContext(ShopContext)
+    const { setShowSearch, getCartCount, logout, navigate } = useContext(ShopContext)
     const [menuOpen, setMenuOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
     const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
     const cartCount = getCartCount()
+
+    const handleLogout = () => {
+        logout()
+        setMenuOpen(false)
+        setProfileOpen(false)
+        setMobileProfileOpen(false)
+        navigate('/')
+    }
 
     const desktopProfileRef = useRef(null)
     const mobileProfileRef = useRef(null)
@@ -132,7 +140,7 @@ const Navbar = () => {
             </div>
 
             <header className='sticky top-0 z-50 border-b border-sand bg-ivory/95 shadow-[0_12px_30px_-26px_rgba(34,70,47,0.6)] backdrop-blur-md'>
-                <div className='flex h-16 items-center justify-between gap-4 px-4 sm:h-[4.5rem] sm:gap-6 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]'>
+                <div className='flex h-16 items-center justify-between gap-4 px-4 sm:h-18 sm:gap-6 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]'>
                     <NavLink
                         to='/'
                         aria-label='Aryabhumi — home'
@@ -218,7 +226,7 @@ const Navbar = () => {
                                 inert={!profileOpen}
                                 className={`popover absolute right-0 top-full z-50 w-56 pt-3 ${profileOpen ? 'popover-open' : ''}`}
                             >
-                                <ProfileMenuItems onNavigate={() => setProfileOpen(false)} />
+                                <ProfileMenuItems onNavigate={() => setProfileOpen(false)} onLogout={handleLogout} />
                             </div>
                         </div>
 
@@ -307,7 +315,7 @@ const Navbar = () => {
                                 >
                                     <div>
                                         <div className='mb-3'>
-                                            <ProfileMenuItems onNavigate={() => setMobileProfileOpen(false)} />
+                                            <ProfileMenuItems onNavigate={() => setMobileProfileOpen(false)} onLogout={handleLogout} />
                                         </div>
                                     </div>
                                 </div>
