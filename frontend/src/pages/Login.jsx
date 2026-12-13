@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react'
 import { FiArrowRight, FiEye, FiEyeOff, FiLock, FiMail, FiShield, FiUser } from 'react-icons/fi'
 import { LuLeaf } from 'react-icons/lu'
+import { useLocation } from 'react-router-dom'
 import Title from '../components/Title'
 import { ShopContext } from '../context/ShopContext'
 
@@ -77,6 +78,7 @@ const PasswordField = ({
 
 const Login = () => {
     const { login, signup, navigate } = useContext(ShopContext)
+    const location = useLocation()
 
     const [currentState, setCurrentState] = useState('Login')
     const [formData, setFormData] = useState({
@@ -140,7 +142,10 @@ const Login = () => {
             } else {
                 await signup(formData.name.trim(), email, password)
             }
-            navigate('/')
+
+            // Return to the page the user originally asked for, if any.
+            const from = location.state?.from
+            navigate(from ? `${from.pathname}${from.search || ''}` : '/', { replace: true })
         } catch (requestError) {
             setError(
                 requestError.response?.data?.message
