@@ -75,6 +75,9 @@ const ShopContextProvider = (props) => {
     const [products, setProducts] = useState([]);
     const [productsError, setProductsError] = useState("");
     const [loadingProducts, setLoadingProducts] = useState(true);
+    const [token, setToken] = useState(
+        () => localStorage.getItem('token') || sessionStorage.getItem('token') || ''
+    );
     const navigate = useNavigate();
 
     const addToCart = async (itemId, size) => {
@@ -180,8 +183,42 @@ const ShopContextProvider = (props) => {
         getProductsData();
     }, [])
 
+    // Auth tokens are stored in localStorage when the user wants to stay signed
+    // in, otherwise only for the current browser session.
+    const saveAuthToken = (authToken, remember) => {
+        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
+
+        const storage = remember ? localStorage : sessionStorage;
+        storage.setItem('token', authToken);
+        setToken(authToken);
+    };
+
+    const login = async (email, password, remember = false) => {
+        const response = await axios.post(backendUrl + '/api/user/login', { email, password });
+
+        if (!response.data.success) {
+            throw new Error(response.data.message || 'Invalid email or password.');
+        }
+
+        saveAuthToken(response.data.token, remember);
+    };
+
+    const signup = async (name, email, password) => {
+        const response = await axios.post(backendUrl + '/api/user/register', { name, email, password });
+
+        if (!response.data.success) {
+            throw new Error(response.data.message || 'Unable to create your account.');
+        }
+
+        // New accounts stay signed in across visits.
+        saveAuthToken(response.data.token, true);
+    };
+
     const value = {
-        products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search, setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, getCartAmount, orders, placeOrder, navigate, backendUrl
+        products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search, 
+        setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, 
+        getCartAmount, orders, placeOrder, navigate, backendUrl, token, login, signup
     }
 
     return (

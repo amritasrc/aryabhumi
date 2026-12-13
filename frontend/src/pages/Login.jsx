@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { FiArrowRight, FiEye, FiEyeOff, FiLock, FiMail, FiShield, FiUser } from 'react-icons/fi'
 import { LuLeaf } from 'react-icons/lu'
 import Title from '../components/Title'
+import { ShopContext } from '../context/ShopContext'
 
 const inputBaseClass =
     'h-12 w-full rounded-xl border border-sand bg-ivory font-sans text-sm text-forest transition-all duration-200 placeholder:text-olive/50 hover:border-honey/70 focus:border-honey focus:outline-none focus:ring-2 focus:ring-honey/25'
@@ -9,44 +10,149 @@ const inputBaseClass =
 const inputClass = `${inputBaseClass} pl-11 pr-4`
 const passwordInputClass = `${inputBaseClass} pl-11 pr-12`
 
+const labelClass =
+    'mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
+
+const iconClass = 'pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
+
+const toggleButtonClass =
+    'absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-olive transition-colors duration-200 hover:bg-honey/10 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/50'
+
 const primaryButtonClass =
     'group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 font-sans text-[11px] font-semibold tracking-[0.16em] text-ivory uppercase shadow-[0_14px_30px_-16px_rgba(34,70,47,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1b3826] hover:shadow-[0_18px_34px_-14px_rgba(34,70,47,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-[#fbf8f1]'
 
+const switchButtonClass =
+    'font-semibold text-forest underline decoration-honey/60 underline-offset-4 transition-colors duration-200 hover:text-clay focus-visible:text-clay focus-visible:outline-none'
+
+const Field = ({ id, label, icon: Icon, className = '', ...inputProps }) => (
+    <div className={className}>
+        <label htmlFor={id} className={labelClass}>
+            {label}
+        </label>
+        <div className='relative'>
+            <Icon size={16} strokeWidth={1.7} aria-hidden='true' className={iconClass} />
+            <input id={id} className={inputClass} {...inputProps} />
+        </div>
+    </div>
+)
+
+const PasswordField = ({
+    id,
+    label,
+    icon: Icon,
+    visible,
+    onToggle,
+    visibilityLabel = 'password',
+    className = '',
+    ...inputProps
+}) => (
+    <div className={className}>
+        <label htmlFor={id} className={labelClass}>
+            {label}
+        </label>
+        <div className='relative'>
+            <Icon size={16} strokeWidth={1.7} aria-hidden='true' className={iconClass} />
+            <input
+                id={id}
+                type={visible ? 'text' : 'password'}
+                className={passwordInputClass}
+                {...inputProps}
+            />
+            <button
+                type='button'
+                onClick={onToggle}
+                aria-label={visible ? `Hide ${visibilityLabel}` : `Show ${visibilityLabel}`}
+                aria-pressed={visible}
+                className={toggleButtonClass}
+            >
+                {visible ? (
+                    <FiEyeOff size={16} strokeWidth={1.7} aria-hidden='true' />
+                ) : (
+                    <FiEye size={16} strokeWidth={1.7} aria-hidden='true' />
+                )}
+            </button>
+        </div>
+    </div>
+)
+
 const Login = () => {
+    const { login, signup, navigate } = useContext(ShopContext)
+
     const [currentState, setCurrentState] = useState('Login')
-    const [loginData, setLoginData] = useState({
-        email: '',
-        password: '',
-        remember: false,
-    })
-    const [signupData, setSignupData] = useState({
+    const [formData, setFormData] = useState({
         name: '',
         email: '',
         password: '',
         confirmPassword: '',
+        remember: false,
     })
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [error, setError] = useState('')
 
     const isLogin = currentState === 'Login'
 
-    const switchForm = (nextState) => {
-        setCurrentState(nextState)
-        setShowPassword(false)
-        setShowConfirmPassword(false)
-    }
-
-    const handleLoginChange = (event) => {
+    const handleChange = (event) => {
         const { name, value, type, checked } = event.target
-        setLoginData((previous) => ({
+        setFormData((previous) => ({
             ...previous,
             [name]: type === 'checkbox' ? checked : value,
         }))
     }
 
-    const handleSignupChange = (event) => {
-        const { name, value } = event.target
-        setSignupData((previous) => ({ ...previous, [name]: value }))
+    const switchForm = () => {
+        setCurrentState(isLogin ? 'Sign Up' : 'Login')
+        setError('')
+        setShowPassword(false)
+        setShowConfirmPassword(false)
+    }
+
+    const handleSubmit = async (event) => {
+        event.preventDefault()
+        if (isSubmitting) return
+
+        setError('')
+
+        const email = formData.email.trim()
+        const password = formData.password
+
+        if (!isLogin) {
+            if (!formData.name.trim()) {
+                setError('Please enter your full name.')
+                return
+            }
+            if (password.length < 8) {
+                setError('Password must be at least 8 characters long.')
+                return
+            }
+            if (password !== formData.confirmPassword) {
+                setError('Passwords do not match.')
+                return
+            }
+        }
+
+        setIsSubmitting(true)
+
+        try {
+            if (isLogin) {
+                await login(email, password, formData.remember)
+            } else {
+                await signup(formData.name.trim(), email, password)
+            }
+            navigate('/')
+        } catch (requestError) {
+            setError(
+                requestError.response?.data?.message
+                    || requestError.response?.data?.error
+                    || (requestError.request
+                        ? 'Unable to reach the server. Please check your connection and try again.'
+                        : requestError.message)
+                    || 'Something went wrong. Please try again.'
+            )
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
@@ -84,81 +190,83 @@ const Login = () => {
                             />
                         </div>
 
-                        {isLogin ? (
-                            <form
-                                key='login-form'
-                                onSubmit={(event) => event.preventDefault()}
-                                className='animate-menu-drop mt-8'
+                        {error && (
+                            <p
+                                role='alert'
+                                className='mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-[13px] leading-relaxed text-red-700'
                             >
-                                <div>
-                                    <label
-                                        htmlFor='login-email'
-                                        className='mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
-                                    >
-                                        Email Address
-                                    </label>
-                                    <div className='relative'>
-                                        <FiMail
-                                            size={16}
-                                            strokeWidth={1.7}
-                                            aria-hidden='true'
-                                            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
-                                        />
-                                        <input
-                                            id='login-email'
-                                            name='email'
-                                            type='email'
-                                            autoComplete='email'
-                                            placeholder='you@example.com'
-                                            value={loginData.email}
-                                            onChange={handleLoginChange}
-                                            required
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                </div>
+                                {error}
+                            </p>
+                        )}
 
-                                <div className='mt-5'>
-                                    <label
-                                        htmlFor='login-password'
-                                        className='mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
-                                    >
-                                        Password
-                                    </label>
-                                    <div className='relative'>
-                                        <FiLock
-                                            size={16}
-                                            strokeWidth={1.7}
-                                            aria-hidden='true'
-                                            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
-                                        />
-                                        <input
-                                            id='login-password'
-                                            name='password'
-                                            type={showPassword ? 'text' : 'password'}
-                                            autoComplete='current-password'
-                                            placeholder='Enter your password'
-                                            value={loginData.password}
-                                            onChange={handleLoginChange}
-                                            required
-                                            className={passwordInputClass}
-                                        />
-                                        <button
-                                            type='button'
-                                            onClick={() => setShowPassword((visible) => !visible)}
-                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                            aria-pressed={showPassword}
-                                            className='absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-olive transition-colors duration-200 hover:bg-honey/10 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/50'
-                                        >
-                                            {showPassword ? (
-                                                <FiEyeOff size={16} strokeWidth={1.7} aria-hidden='true' />
-                                            ) : (
-                                                <FiEye size={16} strokeWidth={1.7} aria-hidden='true' />
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
+                        <form
+                            key={isLogin ? 'login-form' : 'signup-form'}
+                            onSubmit={handleSubmit}
+                            className='animate-menu-drop mt-8'
+                        >
+                            {!isLogin && (
+                                <Field
+                                    id='signup-name'
+                                    name='name'
+                                    type='text'
+                                    autoComplete='name'
+                                    label='Full Name'
+                                    placeholder='Aarav Sharma'
+                                    icon={FiUser}
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            )}
 
+                            <Field
+                                id={isLogin ? 'login-email' : 'signup-email'}
+                                className={isLogin ? '' : 'mt-5'}
+                                name='email'
+                                type='email'
+                                autoComplete='email'
+                                label='Email Address'
+                                placeholder='you@example.com'
+                                icon={FiMail}
+                                value={formData.email}
+                                onChange={handleChange}
+                                required
+                            />
+
+                            <PasswordField
+                                className='mt-5'
+                                id={isLogin ? 'login-password' : 'signup-password'}
+                                name='password'
+                                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                                label='Password'
+                                placeholder={isLogin ? 'Enter your password' : 'Create a password'}
+                                icon={FiLock}
+                                value={formData.password}
+                                onChange={handleChange}
+                                visible={showPassword}
+                                onToggle={() => setShowPassword((visible) => !visible)}
+                                required
+                            />
+
+                            {!isLogin && (
+                                <PasswordField
+                                    className='mt-5'
+                                    id='signup-confirm-password'
+                                    name='confirmPassword'
+                                    autoComplete='new-password'
+                                    label='Confirm Password'
+                                    placeholder='Re-enter your password'
+                                    icon={FiLock}
+                                    value={formData.confirmPassword}
+                                    onChange={handleChange}
+                                    visible={showConfirmPassword}
+                                    onToggle={() => setShowConfirmPassword((visible) => !visible)}
+                                    visibilityLabel='confirm password'
+                                    required
+                                />
+                            )}
+
+                            {isLogin && (
                                 <div className='mt-5 flex flex-wrap items-center justify-between gap-3'>
                                     <label
                                         htmlFor='login-remember'
@@ -169,8 +277,8 @@ const Login = () => {
                                                 id='login-remember'
                                                 name='remember'
                                                 type='checkbox'
-                                                checked={loginData.remember}
-                                                onChange={handleLoginChange}
+                                                checked={formData.remember}
+                                                onChange={handleChange}
                                                 className='peer h-4 w-4 cursor-pointer appearance-none rounded border border-sand bg-ivory transition-colors duration-200 checked:border-honey checked:bg-honey focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fbf8f1]'
                                             />
                                             <svg
@@ -198,198 +306,60 @@ const Login = () => {
                                         Forgot password?
                                     </button>
                                 </div>
+                            )}
 
-                                <button type='submit' className={`${primaryButtonClass} mt-7`}>
-                                    Sign In
-                                    <FiArrowRight
-                                        size={15}
-                                        strokeWidth={1.8}
-                                        aria-hidden='true'
-                                        className='text-honey transition-transform duration-300 group-hover:translate-x-0.5'
-                                    />
-                                </button>
-
-                                <p className='mt-7 text-center font-sans text-sm text-olive'>
-                                    Don&apos;t have an account?{' '}
-                                    <button
-                                        type='button'
-                                        onClick={() => switchForm('Sign Up')}
-                                        className='font-semibold text-forest underline decoration-honey/60 underline-offset-4 transition-colors duration-200 hover:text-clay focus-visible:text-clay focus-visible:outline-none'
-                                    >
-                                        Create Account
-                                    </button>
-                                </p>
-                            </form>
-                        ) : (
-                            <form
-                                key='signup-form'
-                                onSubmit={(event) => event.preventDefault()}
-                                className='animate-menu-drop mt-8'
+                            <button
+                                type='submit'
+                                disabled={isSubmitting}
+                                className={`${primaryButtonClass} mt-7 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0`}
                             >
-                                <div>
-                                    <label
-                                        htmlFor='signup-name'
-                                        className='mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
-                                    >
-                                        Full Name
-                                    </label>
-                                    <div className='relative'>
-                                        <FiUser
-                                            size={16}
-                                            strokeWidth={1.7}
+                                {isSubmitting ? (
+                                    <>
+                                        <span
                                             aria-hidden='true'
-                                            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
+                                            className='h-4 w-4 animate-spin rounded-full border-2 border-ivory/40 border-t-ivory'
                                         />
-                                        <input
-                                            id='signup-name'
-                                            name='name'
-                                            type='text'
-                                            autoComplete='name'
-                                            placeholder='Aarav Sharma'
-                                            value={signupData.name}
-                                            onChange={handleSignupChange}
-                                            required
-                                            className={inputClass}
+                                        {isLogin ? 'Signing In...' : 'Creating Account...'}
+                                    </>
+                                ) : (
+                                    <>
+                                        {isLogin ? 'Sign In' : 'Create Account'}
+                                        <FiArrowRight
+                                            size={15}
+                                            strokeWidth={1.8}
+                                            aria-hidden='true'
+                                            className='text-honey transition-transform duration-300 group-hover:translate-x-0.5'
                                         />
-                                    </div>
-                                </div>
+                                    </>
+                                )}
+                            </button>
 
-                                <div className='mt-5'>
-                                    <label
-                                        htmlFor='signup-email'
-                                        className='mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
-                                    >
-                                        Email Address
-                                    </label>
-                                    <div className='relative'>
-                                        <FiMail
-                                            size={16}
-                                            strokeWidth={1.7}
-                                            aria-hidden='true'
-                                            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
-                                        />
-                                        <input
-                                            id='signup-email'
-                                            name='email'
-                                            type='email'
-                                            autoComplete='email'
-                                            placeholder='you@example.com'
-                                            value={signupData.email}
-                                            onChange={handleSignupChange}
-                                            required
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className='mt-5'>
-                                    <label
-                                        htmlFor='signup-password'
-                                        className='mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
-                                    >
-                                        Password
-                                    </label>
-                                    <div className='relative'>
-                                        <FiLock
-                                            size={16}
-                                            strokeWidth={1.7}
-                                            aria-hidden='true'
-                                            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
-                                        />
-                                        <input
-                                            id='signup-password'
-                                            name='password'
-                                            type={showPassword ? 'text' : 'password'}
-                                            autoComplete='new-password'
-                                            placeholder='Create a password'
-                                            value={signupData.password}
-                                            onChange={handleSignupChange}
-                                            required
-                                            className={passwordInputClass}
-                                        />
+                            <p className='mt-7 text-center font-sans text-sm text-olive'>
+                                {isLogin ? (
+                                    <>
+                                        Don&apos;t have an account?{' '}
                                         <button
                                             type='button'
-                                            onClick={() => setShowPassword((visible) => !visible)}
-                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                            aria-pressed={showPassword}
-                                            className='absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-olive transition-colors duration-200 hover:bg-honey/10 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/50'
+                                            onClick={switchForm}
+                                            className={switchButtonClass}
                                         >
-                                            {showPassword ? (
-                                                <FiEyeOff size={16} strokeWidth={1.7} aria-hidden='true' />
-                                            ) : (
-                                                <FiEye size={16} strokeWidth={1.7} aria-hidden='true' />
-                                            )}
+                                            Create Account
                                         </button>
-                                    </div>
-                                </div>
-
-                                <div className='mt-5'>
-                                    <label
-                                        htmlFor='signup-confirm-password'
-                                        className='mb-2 block font-sans text-[11px] font-semibold tracking-[0.16em] text-forest uppercase'
-                                    >
-                                        Confirm Password
-                                    </label>
-                                    <div className='relative'>
-                                        <FiLock
-                                            size={16}
-                                            strokeWidth={1.7}
-                                            aria-hidden='true'
-                                            className='pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-olive'
-                                        />
-                                        <input
-                                            id='signup-confirm-password'
-                                            name='confirmPassword'
-                                            type={showConfirmPassword ? 'text' : 'password'}
-                                            autoComplete='new-password'
-                                            placeholder='Re-enter your password'
-                                            value={signupData.confirmPassword}
-                                            onChange={handleSignupChange}
-                                            required
-                                            className={passwordInputClass}
-                                        />
+                                    </>
+                                ) : (
+                                    <>
+                                        Already have an account?{' '}
                                         <button
                                             type='button'
-                                            onClick={() => setShowConfirmPassword((visible) => !visible)}
-                                            aria-label={
-                                                showConfirmPassword
-                                                    ? 'Hide confirm password'
-                                                    : 'Show confirm password'
-                                            }
-                                            aria-pressed={showConfirmPassword}
-                                            className='absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-olive transition-colors duration-200 hover:bg-honey/10 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/50'
+                                            onClick={switchForm}
+                                            className={switchButtonClass}
                                         >
-                                            {showConfirmPassword ? (
-                                                <FiEyeOff size={16} strokeWidth={1.7} aria-hidden='true' />
-                                            ) : (
-                                                <FiEye size={16} strokeWidth={1.7} aria-hidden='true' />
-                                            )}
+                                            Login Here
                                         </button>
-                                    </div>
-                                </div>
-
-                                <button type='submit' className={`${primaryButtonClass} mt-7`}>
-                                    Create Account
-                                    <FiArrowRight
-                                        size={15}
-                                        strokeWidth={1.8}
-                                        aria-hidden='true'
-                                        className='text-honey transition-transform duration-300 group-hover:translate-x-0.5'
-                                    />
-                                </button>
-
-                                <p className='mt-7 text-center font-sans text-sm text-olive'>
-                                    Already have an account?{' '}
-                                    <button
-                                        type='button'
-                                        onClick={() => switchForm('Login')}
-                                        className='font-semibold text-forest underline decoration-honey/60 underline-offset-4 transition-colors duration-200 hover:text-clay focus-visible:text-clay focus-visible:outline-none'
-                                    >
-                                        Login Here
-                                    </button>
-                                </p>
-                            </form>
-                        )}
+                                    </>
+                                )}
+                            </p>
+                        </form>
 
                         <p className='mt-7 flex items-center justify-center gap-2 border-t border-sand/60 pt-5 text-center font-sans text-[11px] leading-5 text-olive'>
                             <FiShield
