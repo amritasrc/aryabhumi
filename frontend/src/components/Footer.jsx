@@ -100,7 +100,7 @@ const FooterColumn = ({ title, links }) => (
         <h3 className='font-sans text-[11px] font-semibold tracking-[0.22em] text-clay uppercase'>
             {title}
         </h3>
-        <ul className='mt-5 space-y-3'>
+        <ul className='mt-4 space-y-2.5'>
             {links.map((item) => (
                 <li key={item.label}>
                     <FooterLink item={item} />
@@ -120,28 +120,28 @@ const Footer = () => {
                 className='pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,248,240,0.7),transparent_32%),radial-gradient(circle_at_82%_18%,rgba(200,154,60,0.1),transparent_26%)]'
             />
 
-            <div className='relative px-4 pt-14 sm:px-[5vw] sm:pt-16 md:px-[7vw] lg:px-[9vw] lg:pt-20'>
-                <div className='grid gap-12 border-b border-forest/10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16 lg:pb-14'>
+            <div className='relative px-4 pt-10 sm:px-[5vw] sm:pt-12 md:px-[7vw] lg:px-[9vw] lg:pt-14'>
+                <div className='grid gap-8 border-b border-forest/10 pb-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12 lg:pb-10'>
                     <div className='max-w-md'>
                         <img
                             src={assets.logo}
                             alt='Aryabhumi'
-                            className='h-16 w-auto object-contain sm:h-18'
+                            className='h-14 w-auto object-contain sm:h-16'
                         />
-                        <p className='mt-6 font-serif text-2xl leading-snug text-forest sm:text-[2rem]'>
+                        <p className='mt-4 font-serif text-2xl leading-snug text-forest sm:text-[2rem]'>
                             Eat Natural, Feel Healthy,
                             <span className='block italic text-clay'>Live Happy.</span>
                         </p>
-                        <p className='mt-5 max-w-sm font-sans text-sm leading-7 text-olive'>
+                        <p className='mt-4 max-w-sm font-sans text-sm leading-6 text-olive'>
                             From golden honey to traditional pickles, herbal blends, and wholesome treats,
                             Aryabhumi brings nature&apos;s goodness to your home with care, purity, and tradition.
                         </p>
-                        <p className='mt-8 font-sans text-xs tracking-[0.12em] text-olive/80 uppercase'>
+                        <p className='mt-6 font-sans text-xs tracking-[0.12em] text-olive/80 uppercase'>
                             &copy; {currentYear} Aryabhumi. All rights reserved.
                         </p>
                     </div>
 
-                    <div className='grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 sm:gap-x-10'>
+                    <div className='grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-8'>
                         <FooterColumn title='Shop' links={shopLinks} />
                         <FooterColumn title='Information' links={informationLinks} />
                         <FooterColumn title='Connect' links={connectLinks} />
@@ -149,26 +149,26 @@ const Footer = () => {
                 </div>
             </div>
 
-            <div className='relative mt-8 overflow-hidden sm:mt-10 lg:mt-12'>
+            <div className='relative mt-4 overflow-hidden sm:mt-5 lg:mt-6'>
                 <div
                     aria-hidden='true'
-                    className='pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-[#35513a]/0 to-[#2f4a34]/0'
+                    className='pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-[#35513a]/0 to-[#2f4a34]/0'
                 />
 
-                <HoneyDrop className='absolute left-[8%] top-2 h-10 w-8 text-[#f0d58a]/70 sm:left-[12%] sm:top-0 sm:h-14 sm:w-11 lg:h-16 lg:w-12' />
+                <HoneyDrop className='absolute left-[8%] top-2 h-8 w-7 text-[#f0d58a]/70 sm:left-[12%] sm:top-0 sm:h-11 sm:w-9 lg:h-12 lg:w-10' />
                 <LuLeaf
                     aria-hidden='true'
                     strokeWidth={1.4}
-                    className='absolute left-[24%] top-8 h-7 w-7 rotate-[-18deg] text-[#dce8d2]/45 sm:left-[28%] sm:top-6 sm:h-9 sm:w-9'
+                    className='absolute left-[24%] top-7 h-6 w-6 rotate-[-18deg] text-[#dce8d2]/45 sm:left-[28%] sm:top-5 sm:h-8 sm:w-8'
                 />
-                <HoneyJar className='absolute right-[10%] top-0 h-12 w-10 text-[#f0d58a]/55 sm:right-[14%] sm:h-16 sm:w-14 lg:h-20 lg:w-16' />
+                <HoneyJar className='absolute right-[10%] top-0 h-10 w-8 text-[#f0d58a]/55 sm:right-[14%] sm:h-14 sm:w-12 lg:h-16 lg:w-14' />
                 <LuLeaf
                     aria-hidden='true'
                     strokeWidth={1.4}
-                    className='absolute right-[24%] top-10 h-6 w-6 rotate-24 text-[#dce8d2]/40 sm:right-[27%] sm:top-8 sm:h-8 sm:w-8'
+                    className='absolute right-[24%] top-8 h-5 w-5 rotate-24 text-[#dce8d2]/40 sm:right-[27%] sm:top-6 sm:h-7 sm:w-7'
                 />
 
-                <div className='px-4 pt-14 pb-0 sm:px-[5vw] sm:pt-16 md:px-[7vw] lg:px-[9vw]'>
+                <div className='px-4 pt-10 pb-0 sm:px-[5vw] sm:pt-12 md:px-[7vw] lg:px-[9vw]'>
                     <p
                         aria-hidden='true'
                         className='select-none translate-y-[11%] whitespace-nowrap text-center font-serif text-[18vw] leading-[0.78] tracking-[-0.045em] text-[#f3ebd8]/90 sm:text-[16.5vw] lg:text-[15vw]'
@@ -177,7 +177,7 @@ const Footer = () => {
                     </p>
                 </div>
 
-                <div className='pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-[#294230]/35 to-transparent' />
+                <div className='pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-[#294230]/35 to-transparent' />
             </div>
         </footer>
     )
