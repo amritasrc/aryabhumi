@@ -33,27 +33,85 @@ const placeOrder = async (req, res) => {
 
 //placing order using stripe method
 const placeOrderStripe = async (req, res) => {
-
-}
+    try {
+        const { userId, items, amount, address } = req.body;
+        const orderData = {
+            userId,
+            items,
+            amount,
+            address,
+            paymentMethod: "Stripe",
+            payment: true,
+            date: Date.now(),
+            status: "Processing"
+        };
+        const newOrder = new orderModel(orderData);
+        await newOrder.save();
+        await userModel.findByIdAndUpdate(userId, { cartData: {} });
+        res.json({ success: true, message: "Order Placed!" });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
+};
 
 //placing order using razorpay method
 const placeOrderRazorpay = async (req, res) => {
-
-}
+    try {
+        const { userId, items, amount, address } = req.body;
+        const orderData = {
+            userId,
+            items,
+            amount,
+            address,
+            paymentMethod: "Razorpay",
+            payment: true,
+            date: Date.now(),
+            status: "Processing"
+        };
+        const newOrder = new orderModel(orderData);
+        await newOrder.save();
+        await userModel.findByIdAndUpdate(userId, { cartData: {} });
+        res.json({ success: true, message: "Order Placed!" });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
+};
 
 //all orders data for admin panel
 const allOrders = async (req, res) => {
-
-}
+    try {
+        const allOrders = await orderModel.find({}).sort({ date: -1 });
+        res.json({ success: true, orders: allOrders });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
+};
 
 //user order data for frontend
 const userOrders = async (req, res) => {
-
-}
+    try {
+        const { userId } = req.body;
+        const userOrders = await orderModel.find({ userId }).sort({ date: -1 });
+        res.json({ success: true, orders: userOrders });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
+};
 
 //update order status from admin panel
 const updateStatus = async (req, res) => {
-
+    try {
+        const { orderId, status } = req.body;
+        await orderModel.findByIdAndUpdate(orderId, { status });
+        res.json({ success: true, message: "Status updated!" });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
 }
 
 export { placeOrder, placeOrderStripe, placeOrderRazorpay, allOrders, userOrders, updateStatus }
