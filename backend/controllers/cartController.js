@@ -1,4 +1,4 @@
-import userModel from "../models/userModel"
+import userModel from "../models/userModel.js"
 
 //add products to user cart
 const addToCart = async (req, res) => {
@@ -12,7 +12,7 @@ const addToCart = async (req, res) => {
         if (cartData[itemId]) {
             if (cartData[itemId][size]) {
                 cartData[itemId][size] += 1
-            }
+            } 
             else {
                 cartData[itemId][size] = 1
             }
