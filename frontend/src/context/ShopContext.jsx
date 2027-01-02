@@ -205,7 +205,7 @@ const ShopContextProvider = (props) => {
     };
 
     useEffect(() => {
-        console.log(cartItems);
+        // intentional no-op (removed debug console.log)
     }, [cartItems])
 
     const getProductsData = async () => {
