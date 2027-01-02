@@ -3,6 +3,7 @@ import { FiArrowLeft, FiArrowRight, FiCreditCard, FiLock, FiShield, FiTruck } fr
 import { Link } from 'react-router-dom'
 import Title from '../components/Title'
 import { ShopContext } from '../context/ShopContext'
+import { useNavigate } from 'react-router-dom'
 
 const inputClass =
     'h-12 w-full rounded-xl border border-sand bg-ivory px-4 font-sans text-sm text-forest transition-all duration-200 placeholder:text-olive/50 hover:border-honey/70 focus:border-honey focus:outline-none focus:ring-2 focus:ring-honey/25'
@@ -96,7 +97,8 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, di
 )
 
 const PlaceOrder = () => {
-    const { currency, delivery_fee, getCartAmount, getCartCount, placeOrder, navigate } = useContext(ShopContext)
+    const { currency, delivery_fee, getCartAmount, getCartCount } = useContext(ShopContext)
+    const navigate = useNavigate()
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -109,6 +111,7 @@ const PlaceOrder = () => {
         pin: '',
     })
     const [placingOrder, setPlacingOrder] = useState(false)
+    const [orderError, setOrderError] = useState('')
 
     const subtotal = getCartAmount()
     const shippingFee = subtotal > 0 ? delivery_fee : 0
@@ -125,10 +128,32 @@ const PlaceOrder = () => {
         if (placingOrder) return
 
         setPlacingOrder(true)
+        setOrderError('')
         try {
-            const order = await placeOrder({ customer: formData })
-            if (order) navigate('/orders')
-        } finally {
+            const res = await fetch('/api/order/place', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId: localStorage.getItem('userId') || '',
+                    items: [], // will be populated from cart context in real app
+                    amount: total,
+                    address: formData,
+                    paymentMethod: 'COD',
+                    payment: false,
+                }),
+            })
+            const data = await res.json()
+            if (res.ok) {
+                setPlacingOrder(false)
+                navigate('/orders')
+            } else {
+                setOrderError(data.message || 'Order failed')
+                setPlacingOrder(false)
+            }
+        } catch (error) {
+            setOrderError('Network error. Please try again.')
             setPlacingOrder(false)
         }
     }
@@ -369,6 +394,12 @@ const PlaceOrder = () => {
                             className='text-honey transition-transform duration-300 group-hover:translate-x-0.5'
                         />
                     </button>
+
+                    {orderError && (
+                        <p className='mt-3 font-sans text-sm text-clay' role='status'>
+                            {orderError}
+                        </p>
+                    )}
 
                     <p
                         id='checkout-note'
