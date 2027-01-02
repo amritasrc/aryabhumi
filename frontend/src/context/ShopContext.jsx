@@ -244,6 +244,32 @@ const ShopContextProvider = (props) => {
         }
     }
 
+    // Fetch the current user's orders from the backend
+    const getUserOrders = async (token) => {
+        try {
+            const response = await axios.post(backendUrl + '/api/order/userOrder', {}, { headers: { token } });
+            if (response.data.success) {
+                setOrders(response.data.orders || []);
+            }
+        } catch (error) {
+            console.log(error);
+            toast.error(error.response?.data?.message || 'Unable to get orders.');
+        }
+    }
+
+    // Fetch all orders (admin only) from the backend
+    const getAllOrders = async (token) => {
+        try {
+            const response = await axios.post(backendUrl + '/api/order/list', {}, { headers: { token } });
+            if (response.data.success) {
+                setOrders(response.data.orders || []);
+            }
+        } catch (error) {
+            console.log(error);
+            toast.error(error.response?.data?.message || 'Unable to get orders.');
+        }
+    }
+
     useEffect(() => {
         getProductsData();
     }, [])
@@ -300,7 +326,8 @@ const ShopContextProvider = (props) => {
     const value = {
         products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search,
         setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity,
-        getCartAmount, orders, placeOrder, navigate, backendUrl, token, login, signup, logout
+        getCartAmount, orders, placeOrder, navigate, backendUrl, token, login, signup, logout,
+        getUserOrders, getAllOrders
     }
 
     return (

@@ -187,6 +187,13 @@ const EmptyOrders = () => (
 
 const Orders = () => {
     const { currency, orders } = useContext(ShopContext)
+    const { token } = useContext(ShopContext)
+
+    useEffect(() => {
+        if (token) {
+            getUserOrders(token);
+        }
+    }, [token])
 
     // Flatten each order's items into cards while preserving the order-level details.
     const orderCards = useMemo(
