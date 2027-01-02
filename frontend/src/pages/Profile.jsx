@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import axios from 'axios'
 import { FiArrowRight, FiMail, FiPackage, FiShield, FiShoppingBag, FiUser } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import Title from '../components/Title'
 import { ShopContext } from '../context/ShopContext'
 
@@ -30,14 +31,15 @@ const Profile = () => {
                 if (response.data.success) {
                     setProfile(response.data.user)
                 } else {
-                    setError(response.data.message || 'Unable to load your profile.')
+                    const message = response.data.message || 'Unable to load your profile.'
+                    setError(message)
+                    toast.error(message)
                 }
             } catch (requestError) {
                 if (!cancelled) {
-                    setError(
-                        requestError.response?.data?.message
-                            || 'Unable to reach the server. Please try again.'
-                    )
+                    const message = requestError.response?.data?.message || 'Unable to reach the server. Please try again.'
+                    setError(message)
+                    toast.error(message)
                 }
             } finally {
                 if (!cancelled) setLoading(false)

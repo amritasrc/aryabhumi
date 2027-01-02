@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { FiArrowRight, FiEye, FiEyeOff, FiLock, FiMail, FiShield, FiUser } from 'react-icons/fi'
 import { LuLeaf } from 'react-icons/lu'
 import { useLocation } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import Title from '../components/Title'
 import { ShopContext } from '../context/ShopContext'
 
@@ -91,7 +92,6 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [error, setError] = useState('')
 
     const isLogin = currentState === 'Login'
 
@@ -105,7 +105,6 @@ const Login = () => {
 
     const switchForm = () => {
         setCurrentState(isLogin ? 'Sign Up' : 'Login')
-        setError('')
         setShowPassword(false)
         setShowConfirmPassword(false)
     }
@@ -114,22 +113,20 @@ const Login = () => {
         event.preventDefault()
         if (isSubmitting) return
 
-        setError('')
-
         const email = formData.email.trim()
         const password = formData.password
 
         if (!isLogin) {
             if (!formData.name.trim()) {
-                setError('Please enter your full name.')
+                toast.error('Please enter your full name.')
                 return
             }
             if (password.length < 8) {
-                setError('Password must be at least 8 characters long.')
+                toast.error('Password must be at least 8 characters long.')
                 return
             }
             if (password !== formData.confirmPassword) {
-                setError('Passwords do not match.')
+                toast.error('Passwords do not match.')
                 return
             }
         }
@@ -147,7 +144,7 @@ const Login = () => {
             const from = location.state?.from
             navigate(from ? `${from.pathname}${from.search || ''}` : '/', { replace: true })
         } catch (requestError) {
-            setError(
+            toast.error(
                 requestError.response?.data?.message
                     || requestError.response?.data?.error
                     || (requestError.request
@@ -195,14 +192,7 @@ const Login = () => {
                             />
                         </div>
 
-                        {error && (
-                            <p
-                                role='alert'
-                                className='mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-[13px] leading-relaxed text-red-700'
-                            >
-                                {error}
-                            </p>
-                        )}
+
 
                         <form
                             key={isLogin ? 'login-form' : 'signup-form'}

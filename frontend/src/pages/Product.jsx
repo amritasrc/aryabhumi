@@ -1,6 +1,7 @@
 import { useContext, useMemo, useState } from 'react'
 import { FiCheck, FiPackage, FiRefreshCcw, FiShield } from 'react-icons/fi'
 import { Link, useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { ShopContext } from '../context/ShopContext'
 import RelatedProducts from '../components/RelatedProducts'
 
@@ -74,16 +75,14 @@ const ProductGallery = ({ product }) => {
 const ProductView = ({ productData, currency, addToCart }) => {
     const [selectedSize, setSelectedSize] = useState('')
     const [added, setAdded] = useState(false)
-    const [sizeError, setSizeError] = useState('')
 
     const handleAddToCart = () => {
         if (productData.sizes?.length && !selectedSize) {
-            setSizeError('Please select a size before adding to cart.')
+            toast.error('Please select a size before adding to cart.')
             return
         }
 
         addToCart(productData.id, selectedSize)
-        setSizeError('')
         setAdded(true)
         window.setTimeout(() => setAdded(false), 1800)
     }
@@ -132,7 +131,6 @@ const ProductView = ({ productData, currency, addToCart }) => {
                                             type='button'
                                             onClick={() => {
                                                 setSelectedSize(size)
-                                                setSizeError('')
                                             }}
                                             className={`min-w-16 rounded-full border px-4 py-2.5 font-sans text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory ${
                                                 active
@@ -147,11 +145,7 @@ const ProductView = ({ productData, currency, addToCart }) => {
                                 })}
                             </div>
 
-                            {sizeError && (
-                                <p className='mt-3 font-sans text-sm text-clay' role='status'>
-                                    {sizeError}
-                                </p>
-                            )}
+
                         </div>
                     )}
 
@@ -163,13 +157,6 @@ const ProductView = ({ productData, currency, addToCart }) => {
                         >
                             {added ? 'Added to Cart' : 'Add to Cart'}
                         </button>
-
-                        {added && (
-                            <p className='flex items-center gap-2 font-sans text-sm text-olive' role='status' aria-live='polite'>
-                                <FiCheck size={16} strokeWidth={1.8} className='text-honey' aria-hidden='true' />
-                                Item added to your cart.
-                            </p>
-                        )}
                     </div>
 
                     <div className='mt-10 grid gap-4 border-t border-sand/60 pt-8 sm:grid-cols-3 sm:gap-5'>

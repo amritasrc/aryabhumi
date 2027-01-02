@@ -1,6 +1,7 @@
 import { createContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
 export const ShopContext = createContext();
 
@@ -98,6 +99,16 @@ const ShopContextProvider = (props) => {
         }
 
         setCartItems(cartData);
+        toast.success('Added to cart.');
+
+        if(token){
+            try {
+                await axios.post(backendUrl + '/api/cart/add', {itemId, size}, {headers: {token}})
+            } catch (error) {
+                console.log(error);
+                toast.error(error.response?.data?.message || 'Unable to sync cart. Please try again.');
+            }
+        }
 
     }
 
@@ -145,10 +156,14 @@ const ShopContextProvider = (props) => {
     // Frontend-only order creation. Replace this with an API call when the backend is ready.
     const placeOrder = (details = {}) => {
         const order = createOrderFromCart(cartItems, delivery_fee, details);
-        if (!order) return null;
+        if (!order) {
+            toast.error('Your cart is empty.');
+            return null;
+        }
 
         setOrders((previousOrders) => [order, ...previousOrders]);
         setCartItems({});
+        toast.success('Order placed successfully.');
         return order;
     };
 
@@ -166,14 +181,15 @@ const ShopContextProvider = (props) => {
             if (response.data.success) {
                 setProducts((response.data.products || []).map(normalizeProduct));
             } else {
-                setProductsError(response.data.message || "Failed to load products. Please try again.");
+                const message = response.data.message || "Failed to load products. Please try again.";
+                setProductsError(message);
+                toast.error(message);
             }
         } catch (error) {
             console.error("Error fetching products:", error);
-            setProductsError(
-                error.response?.data?.message
-                    || "Unable to reach the server. Please check your connection and try again."
-            );
+            const message = error.response?.data?.message || "Unable to reach the server. Please check your connection and try again.";
+            setProductsError(message);
+            toast.error(message);
         } finally {
             setLoadingProducts(false);
         }
@@ -202,6 +218,7 @@ const ShopContextProvider = (props) => {
         }
 
         saveAuthToken(response.data.token, remember);
+        toast.success('Logged in successfully.');
     };
 
     const signup = async (name, email, password) => {
@@ -213,12 +230,14 @@ const ShopContextProvider = (props) => {
 
         // New accounts stay signed in across visits.
         saveAuthToken(response.data.token, true);
+        toast.success('Account created successfully.');
     };
 
     const logout = () => {
         localStorage.removeItem('token');
         sessionStorage.removeItem('token');
         setToken('');
+        toast.success('Logged out successfully.');
     };
 
     const value = {

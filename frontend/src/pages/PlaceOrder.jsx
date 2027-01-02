@@ -123,8 +123,8 @@ const PlaceOrder = () => {
     }
 
     const handlePlaceOrder = () => {
-        placeOrder({ paymentMethod, customer: formData })
-        navigate('/orders')
+        const order = placeOrder({ paymentMethod, customer: formData })
+        if (order) navigate('/orders')
     }
 
     return (

@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import Home from './pages/Home'
 import Collection from './pages/Collection'
 import About from './pages/About'
@@ -17,6 +19,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 const App = () => {
   return (
     <div className='min-h-screen bg-ivory'>
+      <ToastContainer position='top-right' autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover />
       <Navbar />
       <SearchBar/>
       <main className='px-4 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]'>

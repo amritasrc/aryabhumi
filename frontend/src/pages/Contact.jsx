@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fi'
 import { LuLeaf } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import Title from '../components/Title'
 
 // Add the real business details here when they are available. Until then,
@@ -119,6 +120,8 @@ const Contact = () => {
     const handleSubmit = (event) => {
         event.preventDefault()
         // Future integration point: send formData to the contact API here.
+        toast.success('Message sent successfully. We will get back to you soon.')
+        setFormData(initialFormData)
     }
 
     const toggleFaq = (index) => {
