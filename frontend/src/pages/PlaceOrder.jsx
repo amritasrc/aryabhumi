@@ -50,13 +50,11 @@ const CheckoutField = ({
 const PaymentOption = ({ id, value, title, description, icon: Icon, selected, disabled = false, onSelect }) => (
     <label
         htmlFor={id}
-        className={`group relative flex items-start gap-4 rounded-2xl border p-4 transition-all duration-300 focus-within:ring-2 focus-within:ring-honey/50 focus-within:ring-offset-2 focus-within:ring-offset-[#fbf8f1] sm:p-5 ${
-            disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
-        } ${
-            selected
+        className={`group relative flex items-start gap-4 rounded-2xl border p-4 transition-all duration-300 focus-within:ring-2 focus-within:ring-honey/50 focus-within:ring-offset-2 focus-within:ring-offset-[#fbf8f1] sm:p-5 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+            } ${selected
                 ? 'border-honey bg-honey/8 shadow-[0_18px_40px_-32px_rgba(138,90,43,0.65)]'
                 : 'border-sand bg-ivory hover:border-honey/60 hover:bg-honey/3'
-        }`}
+            }`}
     >
         <input
             id={id}
@@ -71,16 +69,14 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, di
 
         <span
             aria-hidden='true'
-            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
-                selected
-                    ? 'border-honey bg-honey'
-                    : 'border-sand bg-ivory group-hover:border-honey/70'
-            }`}
+            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${selected
+                ? 'border-honey bg-honey'
+                : 'border-sand bg-ivory group-hover:border-honey/70'
+                }`}
         >
             <span
-                className={`h-2 w-2 rounded-full bg-forest transition-opacity duration-300 ${
-                    selected ? 'opacity-100' : 'opacity-0'
-                }`}
+                className={`h-2 w-2 rounded-full bg-forest transition-opacity duration-300 ${selected ? 'opacity-100' : 'opacity-0'
+                    }`}
             />
         </span>
 
@@ -91,9 +87,8 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, di
 
         <span
             aria-hidden='true'
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
-                selected ? 'bg-honey/20 text-clay' : 'bg-[#f3ebdb] text-olive'
-            }`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${selected ? 'bg-honey/20 text-clay' : 'bg-[#f3ebdb] text-olive'
+                }`}
         >
             <Icon size={17} strokeWidth={1.6} />
         </span>
@@ -101,7 +96,7 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, di
 )
 
 const PlaceOrder = () => {
-    const { currency, delivery_fee, getCartAmount, getCartCount, placeOrder, navigate, backendUrl } = useContext(ShopContext)
+    const { currency, delivery_fee, getCartAmount, getCartCount, placeOrder, navigate } = useContext(ShopContext)
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -137,8 +132,6 @@ const PlaceOrder = () => {
             setPlacingOrder(false)
         }
     }
-
-    
 
     return (
         <section className='pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24'>
