@@ -8,9 +8,10 @@ export const ShopContext = createContext();
 const generateOrderId = () =>
     `ARY-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
 
-// Builds a backend-friendly order record from the current cart. The item snapshots
-// keep the order readable even after products or prices change in the catalog.
-const createOrderFromCart = (cartData, deliveryFee, details = {}) => {
+// Builds the COD order payload expected by POST /api/order/place (`items`, `amount`,
+// `address`) together with display fields for the Orders page. Item snapshots keep
+// the order readable even after products or prices change in the catalog.
+const createOrderFromCart = (cartData, deliveryFee, address) => {
     const items = [];
 
     for (const productId in cartData) {
@@ -45,8 +46,9 @@ const createOrderFromCart = (cartData, deliveryFee, details = {}) => {
         amount: subtotal + deliveryFeeAmount,
         subtotal,
         deliveryFee: deliveryFeeAmount,
-        paymentMethod: details.paymentMethod || 'cod',
-        customer: details.customer || null,
+        paymentMethod: 'COD',
+        payment: false,
+        address,
         items,
     };
 };
@@ -160,18 +162,46 @@ const ShopContextProvider = (props) => {
         return totalAmount;
     }
 
-    // Frontend-only order creation. Replace this with an API call when the backend is ready.
-    const placeOrder = (details = {}) => {
-        const order = createOrderFromCart(cartItems, delivery_fee, details);
+    // Places a Cash on Delivery order through POST /api/order/place. The backend
+    // clears the stored cart on success; the local order record keeps the Orders
+    // page up to date until fetching user orders from the backend is implemented.
+    const placeOrder = async (details = {}) => {
+        const order = createOrderFromCart(cartItems, delivery_fee, details.customer || null);
         if (!order) {
             toast.error('Your cart is empty.');
             return null;
         }
 
-        setOrders((previousOrders) => [order, ...previousOrders]);
-        setCartItems({});
-        toast.success('Order placed successfully.');
-        return order;
+        if (!token) {
+            toast.error('Please log in to place an order.');
+            return null;
+        }
+
+        try {
+            const response = await axios.post(
+                backendUrl + '/api/order/place',
+                {
+                    items: order.items,
+                    amount: order.amount,
+                    address: order.address,
+                },
+                { headers: { token } }
+            );
+
+            if (!response.data.success) {
+                toast.error(response.data.message || 'Unable to place order. Please try again.');
+                return null;
+            }
+
+            setOrders((previousOrders) => [order, ...previousOrders]);
+            setCartItems({});
+            toast.success(response.data.message || 'Order placed successfully.');
+            return order;
+        } catch (error) {
+            console.log(error);
+            toast.error(error.response?.data?.message || 'Unable to place order. Please try again.');
+            return null;
+        }
     };
 
     useEffect(() => {
