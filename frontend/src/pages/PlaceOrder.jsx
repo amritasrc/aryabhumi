@@ -47,10 +47,12 @@ const CheckoutField = ({
     </div>
 )
 
-const PaymentOption = ({ id, value, title, description, icon: Icon, selected, onSelect }) => (
+const PaymentOption = ({ id, value, title, description, icon: Icon, selected, disabled = false, onSelect }) => (
     <label
         htmlFor={id}
-        className={`group relative flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all duration-300 focus-within:ring-2 focus-within:ring-honey/50 focus-within:ring-offset-2 focus-within:ring-offset-[#fbf8f1] sm:p-5 ${
+        className={`group relative flex items-start gap-4 rounded-2xl border p-4 transition-all duration-300 focus-within:ring-2 focus-within:ring-honey/50 focus-within:ring-offset-2 focus-within:ring-offset-[#fbf8f1] sm:p-5 ${
+            disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+        } ${
             selected
                 ? 'border-honey bg-honey/8 shadow-[0_18px_40px_-32px_rgba(138,90,43,0.65)]'
                 : 'border-sand bg-ivory hover:border-honey/60 hover:bg-honey/3'
@@ -62,6 +64,7 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, on
             name='paymentMethod'
             value={value}
             checked={selected}
+            disabled={disabled}
             onChange={onSelect}
             className='sr-only'
         />
@@ -98,7 +101,7 @@ const PaymentOption = ({ id, value, title, description, icon: Icon, selected, on
 )
 
 const PlaceOrder = () => {
-    const { currency, delivery_fee, getCartAmount, getCartCount, placeOrder, navigate } = useContext(ShopContext)
+    const { currency, delivery_fee, getCartAmount, getCartCount, placeOrder, navigate, backendUrl } = useContext(ShopContext)
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -110,7 +113,7 @@ const PlaceOrder = () => {
         state: '',
         pin: '',
     })
-    const [paymentMethod, setPaymentMethod] = useState('cod')
+    const [placingOrder, setPlacingOrder] = useState(false)
 
     const subtotal = getCartAmount()
     const shippingFee = subtotal > 0 ? delivery_fee : 0
@@ -122,10 +125,20 @@ const PlaceOrder = () => {
         setFormData((previous) => ({ ...previous, [name]: value }))
     }
 
-    const handlePlaceOrder = () => {
-        const order = placeOrder({ paymentMethod, customer: formData })
-        if (order) navigate('/orders')
+    const handleSubmit = async (event) => {
+        event.preventDefault()
+        if (placingOrder) return
+
+        setPlacingOrder(true)
+        try {
+            const order = await placeOrder({ customer: formData })
+            if (order) navigate('/orders')
+        } finally {
+            setPlacingOrder(false)
+        }
     }
+
+    
 
     return (
         <section className='pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24'>
@@ -153,8 +166,9 @@ const PlaceOrder = () => {
 
             <div className='mt-10 grid gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10 xl:gap-12'>
                 <form
+                    id='checkout-form'
                     aria-labelledby='delivery-information'
-                    onSubmit={(event) => event.preventDefault()}
+                    onSubmit={handleSubmit}
                     className='rounded-3xl border border-sand/70 bg-[#fbf8f1] p-5 shadow-[0_30px_70px_-60px_rgba(34,70,47,0.55)] sm:p-8'
                 >
                     <div className='border-b border-sand/60 pb-6'>
@@ -331,31 +345,30 @@ const PlaceOrder = () => {
                         <div role='radiogroup' aria-label='Payment method' className='mt-5 space-y-3'>
                             <PaymentOption
                                 id='payment-cod'
-                                value='cod'
+                                value='COD'
                                 title='Cash on Delivery'
                                 description='Pay in cash when your order arrives at your doorstep.'
                                 icon={FiTruck}
-                                selected={paymentMethod === 'cod'}
-                                onSelect={() => setPaymentMethod('cod')}
+                                selected
                             />
                             <PaymentOption
                                 id='payment-online'
                                 value='online'
                                 title='Online Payment'
-                                description='Pay securely using UPI, debit card, credit card, or net banking.'
+                                description='UPI, cards, and net banking — coming soon. Cash on Delivery is available for now.'
                                 icon={FiCreditCard}
-                                selected={paymentMethod === 'online'}
-                                onSelect={() => setPaymentMethod('online')}
+                                disabled
                             />
                         </div>
                     </div>
 
                     <button
-                        type='button'
-                        onClick={handlePlaceOrder}
-                        className='group inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 font-sans text-[11px] font-semibold tracking-[0.18em] text-ivory uppercase transition-all duration-300 hover:bg-[#1b3826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-ivory cursor-pointer'
+                        type='submit'
+                        form='checkout-form'
+                        disabled={placingOrder}
+                        className='group inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-6 font-sans text-[11px] font-semibold tracking-[0.18em] text-ivory uppercase transition-all duration-300 hover:bg-[#1b3826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-60'
                     >
-                        Place Order
+                        {placingOrder ? 'Placing Order...' : 'Place Order'}
                         <FiArrowRight
                             size={15}
                             strokeWidth={1.8}
