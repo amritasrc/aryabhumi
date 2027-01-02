@@ -101,9 +101,9 @@ const ShopContextProvider = (props) => {
         setCartItems(cartData);
         toast.success('Added to cart.');
 
-        if(token){
+        if (token) {
             try {
-                await axios.post(backendUrl + '/api/cart/add', {itemId, size}, {headers: {token}})
+                await axios.post(backendUrl + '/api/cart/add', { itemId, size }, { headers: { token } })
             } catch (error) {
                 console.log(error);
                 toast.error(error.response?.data?.message || 'Unable to sync cart. Please try again.');
@@ -133,6 +133,13 @@ const ShopContextProvider = (props) => {
         let cartData = structuredClone(cartItems);
         cartData[itemId][size] = quantity;
         setCartItems(cartData);
+
+        if (token) {
+            await axios.post(backendUrl + '/api/cart/update', { itemId, size, quantity }, { headers: { token } })
+        } else {
+            console.log(error);
+            toast.error(error.response?.data?.message || 'Unable to update cart. Please try again.');
+        }
     }
 
     const getCartAmount = () => {
@@ -195,9 +202,29 @@ const ShopContextProvider = (props) => {
         }
     }
 
+    const getUserCart = async (token) => {
+        try {
+            const response = await axios.post(backendUrl + '/api/cart/get', {}, { headers: { token } });
+            if (response.data.success) {
+                setCartItems(response.data.cartData)
+            }
+        } catch (error) {
+            console.log(error);
+            toast.error(error.response?.data?.message || 'Unable to get cart. Please try again.');
+        }
+    }
+
     useEffect(() => {
         getProductsData();
     }, [])
+
+    useEffect(() => {
+        if (token) {
+            getUserCart(token);
+        } else {
+            setCartItems({});
+        }
+    }, [token]);
 
     // Auth tokens are stored in localStorage when the user wants to stay signed
     // in, otherwise only for the current browser session.
@@ -241,8 +268,8 @@ const ShopContextProvider = (props) => {
     };
 
     const value = {
-        products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search, 
-        setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity, 
+        products, productsError, loadingProducts, getProductsData, currency, delivery_fee, search,
+        setSearch, showSearch, setShowSearch, cartItems, addToCart, getCartCount, updateQuantity,
         getCartAmount, orders, placeOrder, navigate, backendUrl, token, login, signup, logout
     }
 
